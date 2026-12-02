@@ -362,12 +362,12 @@ footer.ft{border-top:1px solid var(--line);padding-block:14px;font-size:.78rem;c
   </header>
   <div class="wrap" id="banner"></div>
   <main class="wrap" id="view"></main>
-  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.0</b> · يعمل بدون إنترنت</div></div></footer>
+  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.1</b> · يعمل بدون إنترنت</div></div></footer>
 </div>
 <div id="modal" hidden dir="rtl"></div>
 <div id="login" hidden dir="rtl"><div class="lbox"><div class="logo"><img id="loginlogo" alt="مناف"></div><div><h2>السجلات الأمنية الرقمية</h2><div class="en">Manaf · Security Department</div></div>
 <form id="loginform" autocomplete="off"><label for="pin" style="font-weight:600">الرقم السري <span class="en">PIN</span></label><input id="pin" type="password" inputmode="numeric" maxlength="12"><button class="btn primary big block" type="submit">دخول</button><div id="loginerr" class="err"></div></form>
-<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.0</b> · يعمل بدون إنترنت</div></div></div>
+<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.1</b> · يعمل بدون إنترنت</div></div></div>
 <div id="toast" aria-live="polite"></div>
 
 <script>
@@ -1165,14 +1165,14 @@ function renderAttend(){
   const site=S.settings.site;const mine=attMine().slice(0,8);const last=mine[0];
   const inNow=last&&last.type==="in"&&Date.now()-new Date(last.at).getTime()<16*3600000;
   $("#view").innerHTML=`<div class="stack">
-    <div class="pagetitle"><div><h2>الحضور والانصراف</h2><div class="en">Guard attendance — on site only · GPS + selfie</div></div></div>
+    <div class="pagetitle"><div><h2>الحضور والانصراف</h2><div class="en">Guard attendance — on site only · GPS + gate photo</div></div></div>
     ${site?"":`<div class="banner warn">📍 <div><b>موقع المصنع لم يُحدد بعد</b> — ${S.isOwner?`حدده من <a href="#settings">الإعدادات</a> وأنت في المصنع.`:"راجع مسؤول السلامة."}</div></div>`}
     <div class="card" style="border-color:var(--brand)">
       <div class="cardhead"><div><h3>${esc(AUTH.name||"")}</h3><div class="en">${last?`آخر تسجيل: ${last.type==="in"?"حضور":"انصراف"} — ${esc(dGs(last.at.slice(0,10)))} <span class="mono">${tHM(last.at)}</span>`:"ما سجّلت حضور على هذا الجوال بعد"}</div></div>${last?attState(last):""}</div>
       <div class="row" style="gap:10px">
-        <label class="btn ${inNow?"":"primary"} big attcam phcam" style="flex:1">✅ تسجيل حضور<input type="file" accept="image/*" capture="user" id="att-in" ${dis()} ${site?"":"disabled"}></label>
-        <label class="btn ${inNow?"primary":""} big attcam phcam" style="flex:1">🚪 تسجيل انصراف<input type="file" accept="image/*" capture="user" id="att-out" ${dis()} ${site?"":"disabled"}></label></div>
-      <div id="att-msg" class="muted" style="margin-top:10px;font-size:.88rem">${ATT_BUSY?"جارٍ التسجيل…":ATT_MSG||"تفتح الكاميرا الأمامية: صوّر وجهك، والبرنامج يتأكد إنك داخل الموقع ويختم الصورة بالوقت والموقع."}</div></div>
+        <label class="btn ${inNow?"":"primary"} big attcam phcam" style="flex:1">✅ تسجيل حضور<input type="file" accept="image/*" capture="environment" id="att-in" ${dis()} ${site?"":"disabled"}></label>
+        <label class="btn ${inNow?"primary":""} big attcam phcam" style="flex:1">🚪 تسجيل انصراف<input type="file" accept="image/*" capture="environment" id="att-out" ${dis()} ${site?"":"disabled"}></label></div>
+      <div id="att-msg" class="muted" style="margin-top:10px;font-size:.88rem">${ATT_BUSY?"جارٍ التسجيل…":ATT_MSG||"تفتح الكاميرا: صوّر البوابة، والبرنامج يتأكد إنك داخل الموقع ويختم الصورة باسمك والوقت والموقع."}</div></div>
     <div class="card"><div class="cardhead"><div><h3>سجلي</h3><div class="en">My recent check-ins on this phone</div></div></div>
       ${mine.length?`<div class="rounds"><table class="tbl"><thead><tr><th>النوع</th><th>التاريخ</th><th>الوقت</th><th>المسافة</th><th>الحالة</th><th>صورة</th></tr></thead><tbody>${mine.map(x=>`<tr><td><b>${x.type==="in"?"حضور":"انصراف"}</b></td><td>${esc(dGs(x.at.slice(0,10)))}</td><td class="mono">${tHM(x.at)}</td><td class="mono">${x.dist!=null?x.dist+" م":""}</td><td>${attState(x)}</td><td><button type="button" class="phlink" data-act="phView" data-ids="${esc(x.id)}" data-t="${esc((x.type==="in"?"حضور":"انصراف")+" · "+tHM(x.at))}">📷</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">لا يوجد</div>`}</div>
     ${S.isOwner?`<div class="card"><div class="cardhead"><div><h3>تقرير الحضور</h3><div class="en">All guards · late arrivals · who has not checked in</div></div></div>
@@ -1818,7 +1818,7 @@ function renderSettings(){
       <div class="row" style="margin-top:10px">
         <div class="field" style="max-width:200px"><label>النطاق المسموح (متر)</label><input type="number" inputmode="numeric" min="30" max="2000" id="set-site-r" value="${esc(SETF.site?SETF.site.radius:150)}"></div>
         <div class="field" style="max-width:200px"><label>السماح بالتأخير (دقيقة)</label><input type="number" inputmode="numeric" min="0" max="120" id="set-site-g" value="${esc(SETF.site?SETF.site.grace:15)}"></div></div>
-      <p class="muted" style="font-size:.85rem">الحارس يسجّل حضوره وانصرافه بصورة سيلفي، والبرنامج والخادم يرفضون التسجيل لو كان أبعد من النطاق. دقة الـ GPS داخل المباني 20–50 متر، فلا تخلي النطاق أقل من 100 متر.</p></div>
+      <p class="muted" style="font-size:.85rem">الحارس يسجّل حضوره وانصرافه بصورة للبوابة، والبرنامج والخادم يرفضون التسجيل لو كان أبعد من النطاق. دقة الـ GPS داخل المباني 20–50 متر، فلا تخلي النطاق أقل من 100 متر.</p></div>
     <div class="row" style="justify-content:flex-end"><button class="btn" data-act="setReset">تراجع عن التغييرات</button><button class="btn primary" data-act="setSave" ${dis()}>حفظ الإعدادات</button></div>
     <div class="card" ${GAS?"hidden":""}><div class="cardhead"><div><h3>البيانات التجريبية</h3><div class="en">Example records (marked "مثال")</div></div><button class="btn danger" data-act="exDel" ${dis()}>حذف كل الأمثلة</button></div><p class="muted" style="font-size:.85rem;margin:0">سجلات توضيحية لآخر أيام وجولات اليوم، أسماؤها مكتوب بجانبها "(مثال)". احذفها قبل أن يبدأ الفريق التعبئة الفعلية — لا تؤثر على أي سجل حقيقي.</p></div>
     ${GAS?gasHelpCard():""}<div class="card" ${GAS?"hidden":""}><h3>إضافة فريق الأمن</h3><div class="en" style="margin-bottom:8px">How your team gets access</div>
