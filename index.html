@@ -362,12 +362,12 @@ footer.ft{border-top:1px solid var(--line);padding-block:14px;font-size:.78rem;c
   </header>
   <div class="wrap" id="banner"></div>
   <main class="wrap" id="view"></main>
-  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.1</b> · يعمل بدون إنترنت</div></div></footer>
+  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.2</b> · يعمل بدون إنترنت</div></div></footer>
 </div>
 <div id="modal" hidden dir="rtl"></div>
 <div id="login" hidden dir="rtl"><div class="lbox"><div class="logo"><img id="loginlogo" alt="مناف"></div><div><h2>السجلات الأمنية الرقمية</h2><div class="en">Manaf · Security Department</div></div>
 <form id="loginform" autocomplete="off"><label for="pin" style="font-weight:600">الرقم السري <span class="en">PIN</span></label><input id="pin" type="password" inputmode="numeric" maxlength="12"><button class="btn primary big block" type="submit">دخول</button><div id="loginerr" class="err"></div></form>
-<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.1</b> · يعمل بدون إنترنت</div></div></div>
+<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.2</b> · يعمل بدون إنترنت</div></div></div>
 <div id="toast" aria-live="polite"></div>
 
 <script>
@@ -1176,6 +1176,7 @@ function renderAttend(){
     <div class="card"><div class="cardhead"><div><h3>سجلي</h3><div class="en">My recent check-ins on this phone</div></div></div>
       ${mine.length?`<div class="rounds"><table class="tbl"><thead><tr><th>النوع</th><th>التاريخ</th><th>الوقت</th><th>المسافة</th><th>الحالة</th><th>صورة</th></tr></thead><tbody>${mine.map(x=>`<tr><td><b>${x.type==="in"?"حضور":"انصراف"}</b></td><td>${esc(dGs(x.at.slice(0,10)))}</td><td class="mono">${tHM(x.at)}</td><td class="mono">${x.dist!=null?x.dist+" م":""}</td><td>${attState(x)}</td><td><button type="button" class="phlink" data-act="phView" data-ids="${esc(x.id)}" data-t="${esc((x.type==="in"?"حضور":"انصراف")+" · "+tHM(x.at))}">📷</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">لا يوجد</div>`}</div>
     ${S.isOwner?`<div class="card"><div class="cardhead"><div><h3>تقرير الحضور</h3><div class="en">All guards · late arrivals · who has not checked in</div></div></div>
+      <div class="row" style="justify-content:flex-end;gap:8px;margin-bottom:8px">${S.dl?`<button class="btn" data-act="attXlsx">${ICONS.download}Excel</button><button class="btn" data-act="attPdf">${ICONS.download}PDF</button>`:""}</div>
       <div class="sel"><div class="field"><label>من</label><input type="date" id="at-from" value="${esc(AT.from||ymd(new Date()))}"></div><div class="field"><label>إلى</label><input type="date" id="at-to" value="${esc(AT.to||ymd(new Date()))}"></div><div class="field" style="align-self:end"><button class="btn" data-act="attLoad">عرض</button></div></div>
       <div id="att-rep" style="margin-top:10px">${ATT_REP?attReportHtml():`<div class="empty">جارٍ التحميل…</div>`}</div></div>`:""}
   </div>`;
@@ -1188,19 +1189,68 @@ async function loadAttReport(){
   try{ATT_REP=await gas("attList",AT.from,AT.to)}catch(e){if(el)el.innerHTML=`<div class="empty">${NET.online?esc(e.message||"تعذّر التحميل"):"التقرير يحتاج اتصال بالإنترنت"}</div>`;return}
   const r=$("#att-rep");if(r)r.innerHTML=attReportHtml();
 }
-function attReportHtml(){
+function attGroups(){
   const R=(ATT_REP||[]).slice().sort((a,b)=>a.at<b.at?-1:1);const days={};
   R.forEach(x=>{const k=x.date+"|"+x.guard+"|"+(x.shift||"");(days[k]=days[k]||{date:x.date,guard:x.guard,shift:x.shift,ins:[],outs:[]})[x.type==="in"?"ins":"outs"].push(x)});
-  const rows=Object.values(days).sort((a,b)=>a.date===b.date?(a.guard<b.guard?-1:1):(a.date<b.date?1:-1));
+  return Object.values(days).sort((a,b)=>a.date===b.date?(a.guard<b.guard?-1:1):(a.date<b.date?1:-1));
+}
+function attReportHtml(){
+  const R=(ATT_REP||[]).slice().sort((a,b)=>a.at<b.at?-1:1);const rows=attGroups();
   const today=ymd(new Date());const names=(S.settings.guards||[]).map(g=>typeof g==="string"?g:g.name).filter(Boolean);
   const seen=new Set(R.filter(x=>x.date===today&&x.type==="in").map(x=>x.guard));const missing=AT.from<=today&&AT.to>=today?names.filter(n=>!seen.has(n)):[];
   const lateN=rows.filter(r=>r.ins[0]&&r.ins[0].late>0).length;
   return `<div class="row" style="gap:8px;margin-bottom:8px"><span class="chip na">${rows.length} حضور</span>${lateN?`<span class="chip bad">${lateN} متأخر</span>`:""}${missing.length?`<span class="chip warn">${missing.length} ما سجّلوا اليوم</span>`:""}</div>
   ${missing.length?`<div class="muted" style="font-size:.85rem;margin-bottom:8px"><b>ما سجّلوا حضور اليوم:</b> ${missing.map(esc).join("، ")} <span class="en">(قد تكون ليست ورديتهم)</span></div>`:""}
-  ${rows.length?`<div class="rounds"><table class="tbl"><thead><tr><th>التاريخ</th><th>الحارس</th><th>الوردية</th><th>الحضور</th><th>التأخير</th><th>الانصراف</th><th>المسافة</th><th>صور</th></tr></thead><tbody>
+  ${rows.length?`<div class="rounds"><table class="tbl"><thead><tr><th>التاريخ</th><th>الحارس</th><th>الوردية</th><th>الحضور</th><th>التأخير</th><th>الانصراف</th><th>المسافة</th><th>صور</th>${S.isOwner&&canEditData()?"<th></th>":""}</tr></thead><tbody>
   ${rows.map(r=>{const i=r.ins[0],o=r.outs[r.outs.length-1];const ids=[...r.ins,...r.outs].map(x=>x.id);
-    return `<tr><td>${esc(dGs(r.date))}</td><td><b>${esc(r.guard)}</b></td><td>${esc(r.shift||"—")}</td><td class="mono">${i?tHM(i.at):"—"}</td><td>${i?(i.late>0?`<span class="chip bad">${i.late} د</span>`:`<span class="chip ok">في الوقت</span>`):"—"}</td><td class="mono">${o?tHM(o.at):`<span class="muted">—</span>`}</td><td class="mono">${i&&i.dist!==""?i.dist+" م":""}</td><td><button type="button" class="phlink" data-act="phView" data-ids="${esc(ids.join(","))}" data-t="${esc(r.guard+" · "+dGs(r.date))}">📷 ${ids.length}</button></td></tr>`}).join("")}
+    return `<tr><td>${esc(dGs(r.date))}</td><td><b>${esc(r.guard)}</b></td><td>${esc(r.shift||"—")}</td><td class="mono">${i?tHM(i.at):"—"}</td><td>${i?(i.late>0?`<span class="chip bad">${i.late} د</span>`:`<span class="chip ok">في الوقت</span>`):"—"}</td><td class="mono">${o?tHM(o.at):`<span class="muted">—</span>`}</td><td class="mono">${i&&i.dist!==""?i.dist+" م":""}</td><td><button type="button" class="phlink" data-act="phView" data-ids="${esc(ids.join(","))}" data-t="${esc(r.guard+" · "+dGs(r.date))}">📷 ${ids.length}</button></td>${S.isOwner&&canEditData()?`<td><button type="button" class="btn ghost" data-act="attDel" data-ids="${esc(ids.join(","))}" data-n="${esc(r.guard)}">حذف</button></td>`:""}</tr>`}).join("")}
   </tbody></table></div>`:`<div class="empty">لا يوجد تسجيل حضور في هذه الفترة</div>`}`;
+}
+const attFile=ext=>`Guard-Attendance_${AT.from}${AT.to!==AT.from?"_to_"+AT.to:""}.${ext}`;
+async function attXlsx(){
+  if(!ATT_REP){toast("حمّل التقرير أولاً","bad");return}
+  let X;try{X=await loadXLSX()}catch(e){toast("تعذّر تحميل أداة Excel","bad");return}
+  const G=attGroups();if(!G.length){toast("لا توجد بيانات للتصدير","bad");return}
+  const s1=G.map(r=>{const i=r.ins[0],o=r.outs[r.outs.length-1];return{"التاريخ":r.date,"الحارس":r.guard,"الوردية":r.shift||"","وقت الحضور":i?tHM(i.at):"","التأخير (دقيقة)":i?(i.late||0):"","وقت الانصراف":o?tHM(o.at):"","المسافة عن الموقع (م)":i&&i.dist!==""?i.dist:"","عدد الصور":r.ins.length+r.outs.length}});
+  const s2=(ATT_REP||[]).slice().sort((a,b)=>a.at<b.at?-1:1).map(x=>({"التاريخ":x.date,"الحارس":x.guard,"الوردية":x.shift||"","النوع":x.type==="in"?"حضور":"انصراف","الوقت":tHM(x.at),"التأخير (دقيقة)":x.type==="in"?(x.late||0):"","المسافة (م)":x.dist,"دقة GPS (م)":x.acc,"ملاحظة":x.note||""}));
+  const wb=X.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
+  X.utils.book_append_sheet(wb,X.utils.json_to_sheet(s1),"ملخص الحضور");X.utils.book_append_sheet(wb,X.utils.json_to_sheet(s2),"كل التسجيلات");
+  saveFile(attFile("xlsx"),new Uint8Array(X.write(wb,{bookType:"xlsx",type:"array"})));
+}
+const loadJs=(src,ok)=>new Promise((res,rej)=>{if(ok())return res();const s=document.createElement("script");s.src=src;s.onload=()=>res();s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)});
+async function attPdf(btn){
+  if(!ATT_REP){toast("حمّل التقرير أولاً","bad");return}
+  const G=attGroups();if(!G.length){toast("لا توجد بيانات للتصدير","bad");return}
+  if(btn)btn.disabled=true;toast("جارٍ تجهيز ملف PDF…");
+  try{
+    await loadJs("https:\/\/cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",()=>window.html2canvas);
+    await loadJs("https:\/\/cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",()=>window.jspdf);
+    const late=G.filter(r=>r.ins[0]&&r.ins[0].late>0).length;
+    const box=document.createElement("div");box.style.cssText="position:fixed;left:-10000px;top:0;width:1100px;background:#fff;color:#111;padding:28px;direction:rtl;font-family:"+getComputedStyle(document.body).fontFamily;
+    const td="border:1px solid #9aa59a;padding:7px 8px;font-size:13px;text-align:center";
+    box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1f3a12;padding-bottom:10px;margin-bottom:14px"><div><div style="font-size:22px;font-weight:700">سجل حضور وانصراف أفراد الأمن</div><div style="font-size:13px;color:#444">Security Guard Attendance Log</div></div><div style="text-align:left;font-size:13px;color:#333"><b>شركة مناف للصناعات الغذائية</b><br>إدارة الأمن والسلامة</div></div>
+      <div style="font-size:14px;margin-bottom:10px">الفترة: <b>${esc(dG(AT.from))}</b>${AT.to!==AT.from?` إلى <b>${esc(dG(AT.to))}</b>`:""} · عدد السجلات: <b>${G.length}</b> · المتأخرون: <b>${late}</b></div>
+      <table style="width:100%;border-collapse:collapse"><thead><tr style="background:#e3ead9">${["م","التاريخ","الحارس","الوردية","وقت الحضور","التأخير","وقت الانصراف","المسافة عن الموقع"].map(h=>`<th style="${td};font-weight:700">${h}</th>`).join("")}</tr></thead><tbody>
+      ${G.map((r,k)=>{const i=r.ins[0],o=r.outs[r.outs.length-1];return`<tr${k%2?' style="background:#f6f8f3"':""}><td style="${td}">${k+1}</td><td style="${td}">${esc(dGs(r.date))}</td><td style="${td};font-weight:600">${esc(r.guard)}</td><td style="${td}">${esc(r.shift||"—")}</td><td style="${td}">${i?tHM(i.at):"—"}</td><td style="${td};${i&&i.late>0?"color:#b3261e;font-weight:700":""}">${i?(i.late>0?i.late+" دقيقة":"في الوقت"):"—"}</td><td style="${td}">${o?tHM(o.at):"—"}</td><td style="${td}">${i&&i.dist!==""?i.dist+" م":""}</td></tr>`}).join("")}</tbody></table>
+      <div style="margin-top:14px;font-size:12px;color:#555">كل تسجيل موثّق بصورة للبوابة مختومة بالوقت وموقع GPS، والتحقق من النطاق يتم على الخادم. · تاريخ الإصدار: ${esc(dG(ymd(new Date())))} ${tHM(new Date().toISOString())}</div>`;
+    document.body.appendChild(box);
+    const c=await window.html2canvas(box,{scale:2,backgroundColor:"#ffffff"});box.remove();
+    const pdf=new window.jspdf.jsPDF({orientation:"landscape",unit:"pt",format:"a4"});
+    const PW=pdf.internal.pageSize.getWidth(),PH=pdf.internal.pageSize.getHeight(),m=20,w=PW-m*2,pxPerPt=c.width/w,sliceH=Math.floor((PH-m*2)*pxPerPt);
+    for(let y=0,pg=0;y<c.height;y+=sliceH,pg++){
+      const sc=document.createElement("canvas");sc.width=c.width;sc.height=Math.min(sliceH,c.height-y);sc.getContext("2d").drawImage(c,0,y,c.width,sc.height,0,0,c.width,sc.height);
+      if(pg)pdf.addPage();pdf.addImage(sc.toDataURL("image/jpeg",.9),"JPEG",m,m,w,sc.height/pxPerPt);
+    }
+    await saveFile(attFile("pdf"),new Uint8Array(pdf.output("arraybuffer")));
+  }catch(e){toast("تعذّر تجهيز PDF — تأكد من الإنترنت","bad")}
+  finally{if(btn)btn.disabled=false}
+}
+async function attDel(btn){
+  if(!S.isOwner)return;
+  if(!btn.dataset.c){btn.dataset.c="1";btn.textContent="تأكيد الحذف؟";btn.classList.add("danger");setTimeout(()=>{if(btn.isConnected){delete btn.dataset.c;btn.textContent="حذف";btn.classList.remove("danger")}},4000);return}
+  btn.disabled=true;const ids=btn.dataset.ids.split(",").filter(Boolean);
+  try{const r=await gas("attDel",ids);toast(`انحذف ${r&&r.deleted||0} تسجيل لـ ${btn.dataset.n}`);await loadAttReport()}
+  catch(e){btn.disabled=false;toast(NET.online?(e.message||"تعذّر الحذف"):"الحذف يحتاج اتصال بالإنترنت","bad")}
 }
 async function attendShot(input,type){
   const f=input.files&&input.files[0];input.value="";if(!f||ATT_BUSY||!canEditData())return;
@@ -1893,6 +1943,9 @@ document.addEventListener("click",e=>{
   else if(a==="rEnd")endRound();
   else if(a==="siteHere"){if(S.isOwner)siteHere(el)}
   else if(a==="attLoad")loadAttReport();
+  else if(a==="attXlsx"){if(S.isOwner)attXlsx()}
+  else if(a==="attPdf"){if(S.isOwner)attPdf(el)}
+  else if(a==="attDel")attDel(el);
   else if(a==="phView")openPhotos(el.dataset.ids.split(",").filter(Boolean),el.dataset.t);
   else if(a==="phClose"){const o=document.getElementById("phov");if(o){o.hidden=true;o.innerHTML=""}}
   else if(a==="phDel"){const pa=PR.active;if(pa&&canEditData()){pa.photos=(pa.photos||[]).filter(p=>p.id!==el.dataset.id);renderPhotoBox();schedulePatrolSave(200)}}
