@@ -362,12 +362,12 @@ footer.ft{border-top:1px solid var(--line);padding-block:14px;font-size:.78rem;c
   </header>
   <div class="wrap" id="banner"></div>
   <main class="wrap" id="view"></main>
-  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 2.9</b> · يعمل بدون إنترنت</div></div></footer>
+  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.0</b> · يعمل بدون إنترنت</div></div></footer>
 </div>
 <div id="modal" hidden dir="rtl"></div>
 <div id="login" hidden dir="rtl"><div class="lbox"><div class="logo"><img id="loginlogo" alt="مناف"></div><div><h2>السجلات الأمنية الرقمية</h2><div class="en">Manaf · Security Department</div></div>
 <form id="loginform" autocomplete="off"><label for="pin" style="font-weight:600">الرقم السري <span class="en">PIN</span></label><input id="pin" type="password" inputmode="numeric" maxlength="12"><button class="btn primary big block" type="submit">دخول</button><div id="loginerr" class="err"></div></form>
-<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 2.9</b> · يعمل بدون إنترنت</div></div></div>
+<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.0</b> · يعمل بدون إنترنت</div></div></div>
 <div id="toast" aria-live="polite"></div>
 
 <script>
@@ -416,6 +416,7 @@ const ICONS={
   handover:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3"/><path d="M17 17H6l3 3"/></svg>',
   records:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
   settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  attend:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="M15.5 11.5l2 2 4-4"/></svg>',
   gate:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-6 9 6v12"/><path d="M8 21v-7h8v7"/><path d="M12 14v7"/><path d="M2 21h20"/></svg>',
   download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>'
 };
@@ -505,7 +506,7 @@ const STORE=(()=>{
   async function sync(){await ready;if(syncing||!outbox.length){renderSync();return}syncing=true;renderSync();
     while(outbox.length){const o=outbox[0];if(!o.pin){outbox.shift();continue}o.inflight=true;
       try{await gasCall(o.op,o.op==="delete"?[o.path]:[o.path,o.data],o.pin,o.at);
-        outbox.shift();const v=docs.get(o.path);if(o.op==="photo"){}else if(o.op==="delete")docs.delete(o.path);else{docs.set(o.path,{exists:true,data:o.op==="set"?clj(o.data):dmerge((v&&v.data)||{},o.data),full:!!(v&&v.full)})}
+        outbox.shift();const v=docs.get(o.path);if(o.op==="photo"||o.op==="attend"){}else if(o.op==="delete")docs.delete(o.path);else{docs.set(o.path,{exists:true,data:o.op==="set"?clj(o.data):dmerge((v&&v.data)||{},o.data),full:!!(v&&v.full)})}
         await saveOutbox();saveDocs();NET.ok()}
       catch(e){o.inflight=false;
         if(e.code==="net"){NET.fail();break}
@@ -515,12 +516,13 @@ const STORE=(()=>{
           toast((o.op==="photo"?"لم تُقبل صورة محفوظة: ":"لم يُقبل سجل محفوظ: ")+(e.message||"خطأ"),"bad");NET.ok()}
         else{NET.ok();break}}}
     syncing=false;changed();renderSync();
-    if(!outbox.length){if(STORE._hadPending){STORE._hadPending=false;toast("✓ تم إرسال كل السجلات المحفوظة")}if(S.db&&S.db.refresh)S.db.refresh()}
+    if(!outbox.length){try{window.dispatchEvent(new Event("store-drained"))}catch(e){}if(STORE._hadPending){STORE._hadPending=false;toast("✓ تم إرسال كل السجلات المحفوظة")}if(S.db&&S.db.refresh)S.db.refresh()}
     else{STORE._hadPending=true;clearTimeout(timer);timer=setTimeout(sync,NET.online?8000:20000)}}
   window.addEventListener("online",()=>setTimeout(sync,800));
   setInterval(()=>{if(outbox.length)sync()},30000);
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sync()});
   return{ready,view,query,putDoc,apply,write,sync,on:f=>{listeners.add(f);return()=>listeners.delete(f)},
+    hasPending:p=>outbox.some(o=>o.path===p),
     hasCol:col=>{const pre=col+"/";for(const p of docs.keys())if(p.startsWith(pre))return true;return outbox.some(o=>o.path.startsWith(pre))},
     pending:()=>outbox.length,isSyncing:()=>syncing,rejected:()=>rejected,lastPendingAt:()=>outbox.length?outbox[0].at:null}
 })();
@@ -656,6 +658,7 @@ function handleWriteErr(e){
 /* ---------- tabs / routing ---------- */
 const TABS=[
   {id:"home",ar:"الرئيسية"},
+  {id:"attend",ar:"الحضور"},
   {id:"patrol",ar:"الجولات الأمنية",code:"37-5"},
   {id:"handover",ar:"تسليم الوردية",code:"37-1",ho:true},
   {id:"gate",ar:"البوابة",code:"37-3·6",gate:true},
@@ -697,6 +700,7 @@ function renderView(){
   else if(v==="handover")enterHandover();
   else if(v==="records")enterRecords();
   else if(v==="gate")enterGate();
+  else if(v==="attend")renderAttend();
   else if(v==="settings")renderSettings();
 }
 const homeSafe=()=>S.view==="home"&&$("#modal").hidden&&!document.activeElement?.matches("input,textarea");
@@ -1053,8 +1057,8 @@ function renderPhotoBox(){
     ${L.length<PH_MAX?`<label class="btn ${L.length?"":"primary"} phcam" ${canEditData()?"":'aria-disabled="true"'}>📷 ${L.length?"صورة أخرى":"التقاط صورة للموقع"}<input type="file" accept="image/*" capture="environment" id="pr-cam" ${dis()}></label>`:""}`;
   el.querySelectorAll("img[data-phsrc]").forEach(i=>photoSrc(i.dataset.phsrc,"thumb").then(s=>{i.src=s}).catch(()=>{}));
 }
-function getPos(){return new Promise(res=>{if(!navigator.geolocation)return res(null);let done=false;const fin=v=>{if(!done){done=true;res(v)}};setTimeout(()=>fin(null),8000);
-  try{navigator.geolocation.getCurrentPosition(p=>fin({lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy||0)}),()=>fin(null),{enableHighAccuracy:true,timeout:7500,maximumAge:60000})}catch(e){fin(null)}})}
+function getPos(fresh){return new Promise(res=>{if(!navigator.geolocation)return res(null);let done=false;const fin=v=>{if(!done){done=true;res(v)}};setTimeout(()=>fin(null),8000);
+  try{navigator.geolocation.getCurrentPosition(p=>fin({lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy||0)}),()=>fin(null),{enableHighAccuracy:true,timeout:7500,maximumAge:fresh?0:60000})}catch(e){fin(null)}})}
 async function loadImg(file){
   if(window.createImageBitmap){try{return await createImageBitmap(file,{imageOrientation:"from-image"})}catch(e){}}
   return await new Promise((res,rej)=>{const u=URL.createObjectURL(file);const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});
@@ -1093,9 +1097,9 @@ async function addPhoto(input){
   }catch(e){PH_BUSY=Math.max(0,PH_BUSY-1);renderPhotoBox();toast("تعذّر تجهيز الصورة — حاول مرة ثانية","bad")}
 }
 async function photoSrc(id,size){
-  if(size!=="full"&&PHC[id])return PHC[id];
-  const l=await IDB.get("ph:"+id);if(l&&l.thumb){PHC[id]=l.thumb;return size==="full"?(l.full||l.thumb):l.thumb}
-  const r=await gas("photoGet",id,size==="full"?"full":"thumb");const d=r&&r.data;if(!d)throw new Error("none");if(size!=="full")PHC[id]=d;return d;
+  if(size!=="full"&&PHC[id])return PHC[id];const att=/^at/.test(id);
+  const l=await IDB.get((att?"at:":"ph:")+id);if(l&&l.thumb){PHC[id]=l.thumb;return size==="full"?(l.full||l.thumb):l.thumb}
+  const r=await gas(att?"attPhoto":"photoGet",id,size==="full"?"full":"thumb");const d=r&&r.data;if(!d)throw new Error("none");if(size!=="full")PHC[id]=d;return d;
 }
 function openPhotos(ids,title){
   let ov=document.getElementById("phov");if(!ov){ov=document.createElement("div");ov.id="phov";document.body.appendChild(ov)}
@@ -1147,6 +1151,77 @@ async function endRound(){
   const rounds=(PD.doc?.rounds||[]).map(r=>r.id===a.id?clone(a):r);if(!rounds.some(r=>r.id===a.id))rounds.push(clone(a));
   const no=a.no;PR.active=null;PR.renderedId=null;renderActive();
   try{await writePatrol({rounds});toast(`تم إنهاء الجولة ${no} ✓`)}catch(e){}
+}
+
+/* ---------- ATTENDANCE: on-site check-in / check-out with a stamped selfie ---------- */
+let ATTP=null,ATT_BUSY=false,ATT_SRV=null,ATT_REP=null,ATT_MSG="";
+window.addEventListener("store-drained",()=>{ATT_SRV=null;if(S.view==="attend"&&!ATT_BUSY)renderAttend()});
+const AT={from:null,to:null};
+function distM(a,b,c,d){const R=6371000,r=x=>x*Math.PI/180;const h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return Math.round(2*R*Math.asin(Math.sqrt(h)))}
+const attMine=()=>{const L=lsGet("att-mine")||[];return L.filter(x=>x.guard===AUTH.name)};
+const tHM=iso=>{const d=new Date(iso);return isNaN(d)?"":String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+function attState(x){if(GAS&&STORE.hasPending("att/"+x.id))return`<span class="chip warn">⏳ بانتظار الإرسال</span>`;if(ATT_SRV&&!ATT_SRV.some(s=>s.id===x.id)&&Date.now()-new Date(x.at).getTime()>120000)return`<span class="chip bad">لم يُقبل</span>`;return`<span class="chip ok">✓ مسجّل</span>`}
+function renderAttend(){
+  const site=S.settings.site;const mine=attMine().slice(0,8);const last=mine[0];
+  const inNow=last&&last.type==="in"&&Date.now()-new Date(last.at).getTime()<16*3600000;
+  $("#view").innerHTML=`<div class="stack">
+    <div class="pagetitle"><div><h2>الحضور والانصراف</h2><div class="en">Guard attendance — on site only · GPS + selfie</div></div></div>
+    ${site?"":`<div class="banner warn">📍 <div><b>موقع المصنع لم يُحدد بعد</b> — ${S.isOwner?`حدده من <a href="#settings">الإعدادات</a> وأنت في المصنع.`:"راجع مسؤول السلامة."}</div></div>`}
+    <div class="card" style="border-color:var(--brand)">
+      <div class="cardhead"><div><h3>${esc(AUTH.name||"")}</h3><div class="en">${last?`آخر تسجيل: ${last.type==="in"?"حضور":"انصراف"} — ${esc(dGs(last.at.slice(0,10)))} <span class="mono">${tHM(last.at)}</span>`:"ما سجّلت حضور على هذا الجوال بعد"}</div></div>${last?attState(last):""}</div>
+      <div class="row" style="gap:10px">
+        <label class="btn ${inNow?"":"primary"} big attcam phcam" style="flex:1">✅ تسجيل حضور<input type="file" accept="image/*" capture="user" id="att-in" ${dis()} ${site?"":"disabled"}></label>
+        <label class="btn ${inNow?"primary":""} big attcam phcam" style="flex:1">🚪 تسجيل انصراف<input type="file" accept="image/*" capture="user" id="att-out" ${dis()} ${site?"":"disabled"}></label></div>
+      <div id="att-msg" class="muted" style="margin-top:10px;font-size:.88rem">${ATT_BUSY?"جارٍ التسجيل…":ATT_MSG||"تفتح الكاميرا الأمامية: صوّر وجهك، والبرنامج يتأكد إنك داخل الموقع ويختم الصورة بالوقت والموقع."}</div></div>
+    <div class="card"><div class="cardhead"><div><h3>سجلي</h3><div class="en">My recent check-ins on this phone</div></div></div>
+      ${mine.length?`<div class="rounds"><table class="tbl"><thead><tr><th>النوع</th><th>التاريخ</th><th>الوقت</th><th>المسافة</th><th>الحالة</th><th>صورة</th></tr></thead><tbody>${mine.map(x=>`<tr><td><b>${x.type==="in"?"حضور":"انصراف"}</b></td><td>${esc(dGs(x.at.slice(0,10)))}</td><td class="mono">${tHM(x.at)}</td><td class="mono">${x.dist!=null?x.dist+" م":""}</td><td>${attState(x)}</td><td><button type="button" class="phlink" data-act="phView" data-ids="${esc(x.id)}" data-t="${esc((x.type==="in"?"حضور":"انصراف")+" · "+tHM(x.at))}">📷</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">لا يوجد</div>`}</div>
+    ${S.isOwner?`<div class="card"><div class="cardhead"><div><h3>تقرير الحضور</h3><div class="en">All guards · late arrivals · who has not checked in</div></div></div>
+      <div class="sel"><div class="field"><label>من</label><input type="date" id="at-from" value="${esc(AT.from||ymd(new Date()))}"></div><div class="field"><label>إلى</label><input type="date" id="at-to" value="${esc(AT.to||ymd(new Date()))}"></div><div class="field" style="align-self:end"><button class="btn" data-act="attLoad">عرض</button></div></div>
+      <div id="att-rep" style="margin-top:10px">${ATT_REP?attReportHtml():`<div class="empty">جارٍ التحميل…</div>`}</div></div>`:""}
+  </div>`;
+  if(GAS&&!ATT_SRV)gas("attList").then(r=>{ATT_SRV=r||[];if(S.view==="attend")renderAttend()}).catch(()=>{});
+  if(S.isOwner&&!ATT_REP)loadAttReport();
+}
+async function loadAttReport(){
+  AT.from=$("#at-from")?.value||AT.from||ymd(new Date());AT.to=$("#at-to")?.value||AT.to||AT.from;if(AT.to<AT.from)AT.to=AT.from;
+  const el=$("#att-rep");if(el)el.innerHTML=`<div class="empty">جارٍ التحميل…</div>`;
+  try{ATT_REP=await gas("attList",AT.from,AT.to)}catch(e){if(el)el.innerHTML=`<div class="empty">${NET.online?esc(e.message||"تعذّر التحميل"):"التقرير يحتاج اتصال بالإنترنت"}</div>`;return}
+  const r=$("#att-rep");if(r)r.innerHTML=attReportHtml();
+}
+function attReportHtml(){
+  const R=(ATT_REP||[]).slice().sort((a,b)=>a.at<b.at?-1:1);const days={};
+  R.forEach(x=>{const k=x.date+"|"+x.guard+"|"+(x.shift||"");(days[k]=days[k]||{date:x.date,guard:x.guard,shift:x.shift,ins:[],outs:[]})[x.type==="in"?"ins":"outs"].push(x)});
+  const rows=Object.values(days).sort((a,b)=>a.date===b.date?(a.guard<b.guard?-1:1):(a.date<b.date?1:-1));
+  const today=ymd(new Date());const names=(S.settings.guards||[]).map(g=>typeof g==="string"?g:g.name).filter(Boolean);
+  const seen=new Set(R.filter(x=>x.date===today&&x.type==="in").map(x=>x.guard));const missing=AT.from<=today&&AT.to>=today?names.filter(n=>!seen.has(n)):[];
+  const lateN=rows.filter(r=>r.ins[0]&&r.ins[0].late>0).length;
+  return `<div class="row" style="gap:8px;margin-bottom:8px"><span class="chip na">${rows.length} حضور</span>${lateN?`<span class="chip bad">${lateN} متأخر</span>`:""}${missing.length?`<span class="chip warn">${missing.length} ما سجّلوا اليوم</span>`:""}</div>
+  ${missing.length?`<div class="muted" style="font-size:.85rem;margin-bottom:8px"><b>ما سجّلوا حضور اليوم:</b> ${missing.map(esc).join("، ")} <span class="en">(قد تكون ليست ورديتهم)</span></div>`:""}
+  ${rows.length?`<div class="rounds"><table class="tbl"><thead><tr><th>التاريخ</th><th>الحارس</th><th>الوردية</th><th>الحضور</th><th>التأخير</th><th>الانصراف</th><th>المسافة</th><th>صور</th></tr></thead><tbody>
+  ${rows.map(r=>{const i=r.ins[0],o=r.outs[r.outs.length-1];const ids=[...r.ins,...r.outs].map(x=>x.id);
+    return `<tr><td>${esc(dGs(r.date))}</td><td><b>${esc(r.guard)}</b></td><td>${esc(r.shift||"—")}</td><td class="mono">${i?tHM(i.at):"—"}</td><td>${i?(i.late>0?`<span class="chip bad">${i.late} د</span>`:`<span class="chip ok">في الوقت</span>`):"—"}</td><td class="mono">${o?tHM(o.at):`<span class="muted">—</span>`}</td><td class="mono">${i&&i.dist!==""?i.dist+" م":""}</td><td><button type="button" class="phlink" data-act="phView" data-ids="${esc(ids.join(","))}" data-t="${esc(r.guard+" · "+dGs(r.date))}">📷 ${ids.length}</button></td></tr>`}).join("")}
+  </tbody></table></div>`:`<div class="empty">لا يوجد تسجيل حضور في هذه الفترة</div>`}`;
+}
+async function attendShot(input,type){
+  const f=input.files&&input.files[0];input.value="";if(!f||ATT_BUSY||!canEditData())return;
+  const msg=t=>{ATT_MSG=t;const m=$("#att-msg");if(m)m.innerHTML=t};ATT_MSG="";const site=S.settings.site;
+  if(!site){toast("موقع المصنع لم يُحدد بعد","bad");return}
+  ATT_BUSY=true;msg("📍 جارٍ تحديد موقعك…");
+  try{
+    const pos=await(ATTP||getPos(true));ATTP=null;
+    if(!pos){msg(`<b style="color:var(--bad)">ما قدرنا نحدد موقعك</b> — فعّل خدمة الموقع (GPS) للمتصفح وحاول مرة ثانية.`);return}
+    const dist=distM(site.lat,site.lng,pos.lat,pos.lng);
+    if(pos.acc>150){msg(`<b style="color:var(--bad)">دقة الموقع ضعيفة (±${pos.acc} م)</b> — اطلع لمكان مكشوف وحاول مرة ثانية.`);return}
+    if(dist>site.radius){msg(`<b style="color:var(--bad)">أنت خارج الموقع</b> — تبعد <b>${dist} م</b> عن المصنع والمسموح ${site.radius} م. ما انسجل شي.`);toast("أنت خارج نطاق الموقع","bad");return}
+    msg("جارٍ تجهيز الصورة…");const at=new Date();const p2=n=>String(n).padStart(2,"0");
+    const {full,thumb}=await makePhoto(f,[`${type==="in"?"حضور":"انصراف"} — ${AUTH.name||""}`,`${dG(ymd(at))} — ${p2(at.getHours())}:${p2(at.getMinutes())}:${p2(at.getSeconds())}`,`GPS  ${pos.lat.toFixed(6)}, ${pos.lng.toFixed(6)}  ±${pos.acc}m`,`داخل الموقع — ${dist} م عن نقطة المصنع`,"شركة مناف للصناعات الغذائية — إدارة الأمن والسلامة"]);
+    const id="at"+rid();await IDB.set("at:"+id,{thumb,full});PHC[id]=thumb;
+    const rec={id,type,at:at.toISOString(),guard:AUTH.name,dist,acc:pos.acc};
+    const L=(lsGet("att-mine")||[]);L.unshift(rec);lsSet("att-mine",L.slice(0,40));
+    await STORE.write("att/"+id,"attend",{type,at:rec.at,lat:pos.lat,lng:pos.lng,acc:pos.acc,full,thumb});
+    ATT_MSG=`<b style="color:var(--ok)">${type==="in"?"تم تسجيل الحضور":"تم تسجيل الانصراف"} ✓</b> — ${dist} م عن نقطة المصنع.`;toast(type==="in"?"تم تسجيل الحضور ✓":"تم تسجيل الانصراف ✓");ATT_REP=null;ATT_SRV=ATT_SRV&&ATT_SRV.concat([{id}]);
+  }catch(e){msg(`<b style="color:var(--bad)">تعذّر التسجيل</b> — حاول مرة ثانية.`)}
+  finally{ATT_BUSY=false;if(S.view==="attend")renderAttend()}
 }
 
 /* ---------- GATE: visitors (37-3) + employee exits (37-6) ---------- */
@@ -1353,7 +1428,7 @@ function pickEmp(no){
   G.ef.empNo=r.no;G.ef.name=r.name;G.ef.dept=r.dept;renderGateForm();$("#g-ef-reason")?.focus();
 }
 document.addEventListener("mousedown",e=>{if(e.target.closest(".sugg"))e.preventDefault()});
-document.addEventListener("pointerdown",e=>{if(e.target.closest(".phcam")&&!POSP)POSP=getPos()});
+document.addEventListener("pointerdown",e=>{if(e.target.closest(".phcam")&&!POSP)POSP=getPos();if(e.target.closest(".attcam"))ATTP=getPos(true)});
 document.addEventListener("focusout",e=>{const S2=["g-ef-empNo","g-ef-name"].concat(OPT_IDS);if(S2.includes(e.target.id))setTimeout(()=>{const a=document.activeElement;if(!a||!S2.includes(a.id))hideSugg();else if(a.id!==e.target.id)document.querySelectorAll(".sugg").forEach(b=>{if(b.id!=="sg"+a.id.slice(1))b.hidden=true})},250)});
 function empPrefill(){
   if(G.picked&&Date.now()-G.picked<1500)return;
@@ -1737,6 +1812,13 @@ function renderSettings(){
     <div class="card"><div class="cardhead"><div><h3>تسليم الوردية <span class="formcode">37-1</span></h3><div class="en">Shift handover form</div></div><span class="chip ${SETF.handoverOff?"na":"ok"}">${SETF.handoverOff?"موقوف":"مفعّل"}</span></div>
       <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="set-ho" ${SETF.handoverOff?"":"checked"} style="width:20px;height:20px"> تفعيل «تسليم الوردية»</label>
       <p class="muted" style="font-size:.85rem">لما يكون موقوف يختفي التبويب ومربعه من الرئيسية والسجلات عند الجميع، والخادم يرفض أي تسليم جديد. السجلات القديمة تظل محفوظة في جدول البيانات، وترجع تظهر لو فعّلته من جديد.</p></div>
+    <div class="card"><div class="cardhead"><div><h3>الحضور — موقع المصنع</h3><div class="en">Attendance works only inside this radius</div></div><span class="chip ${SETF.site?"ok":"warn"}">${SETF.site?"محدد":"غير محدد"}</span></div>
+      ${SETF.site?`<div class="row" style="align-items:center"><span class="mono">${(+SETF.site.lat).toFixed(6)}, ${(+SETF.site.lng).toFixed(6)}</span><a class="btn ghost" target="_blank" rel="noopener" href="https:\/\/maps.google.com/?q=${(+SETF.site.lat).toFixed(6)},${(+SETF.site.lng).toFixed(6)}">عرض على الخريطة</a></div>`:`<p class="muted" style="font-size:.85rem">روح للمصنع (يفضّل وسطه أو عند البوابة) واضغط الزر تحت.</p>`}
+      <div class="row" style="margin-top:8px"><button class="btn" data-act="siteHere">📍 حدد موقع المصنع من مكاني الحالي</button></div>
+      <div class="row" style="margin-top:10px">
+        <div class="field" style="max-width:200px"><label>النطاق المسموح (متر)</label><input type="number" inputmode="numeric" min="30" max="2000" id="set-site-r" value="${esc(SETF.site?SETF.site.radius:150)}"></div>
+        <div class="field" style="max-width:200px"><label>السماح بالتأخير (دقيقة)</label><input type="number" inputmode="numeric" min="0" max="120" id="set-site-g" value="${esc(SETF.site?SETF.site.grace:15)}"></div></div>
+      <p class="muted" style="font-size:.85rem">الحارس يسجّل حضوره وانصرافه بصورة سيلفي، والبرنامج والخادم يرفضون التسجيل لو كان أبعد من النطاق. دقة الـ GPS داخل المباني 20–50 متر، فلا تخلي النطاق أقل من 100 متر.</p></div>
     <div class="row" style="justify-content:flex-end"><button class="btn" data-act="setReset">تراجع عن التغييرات</button><button class="btn primary" data-act="setSave" ${dis()}>حفظ الإعدادات</button></div>
     <div class="card" ${GAS?"hidden":""}><div class="cardhead"><div><h3>البيانات التجريبية</h3><div class="en">Example records (marked "مثال")</div></div><button class="btn danger" data-act="exDel" ${dis()}>حذف كل الأمثلة</button></div><p class="muted" style="font-size:.85rem;margin:0">سجلات توضيحية لآخر أيام وجولات اليوم، أسماؤها مكتوب بجانبها "(مثال)". احذفها قبل أن يبدأ الفريق التعبئة الفعلية — لا تؤثر على أي سجل حقيقي.</p></div>
     ${GAS?gasHelpCard():""}<div class="card" ${GAS?"hidden":""}><h3>إضافة فريق الأمن</h3><div class="en" style="margin-bottom:8px">How your team gets access</div>
@@ -1750,6 +1832,13 @@ function renderSettings(){
     </div></div>`;
 }
 document.addEventListener("input",e=>{if(e.target.id==="set-start"&&SETF)SETF.startDate=e.target.value});
+document.addEventListener("input",e=>{const id=e.target.id;if(!SETF||(id!=="set-site-r"&&id!=="set-site-g"))return;SETF.site=SETF.site||{lat:"",lng:"",radius:150,grace:15};const n=Math.round(+e.target.value);if(!isFinite(n))return;if(id==="set-site-r")SETF.site.radius=Math.max(30,n);else SETF.site.grace=Math.max(0,n)});
+async function siteHere(btn){
+  if(btn)btn.disabled=true;toast("جارٍ تحديد موقعك…");const p=await getPos(true);if(btn)btn.disabled=false;
+  if(!p){toast("ما قدرنا نحدد الموقع — فعّل خدمة الموقع للمتصفح","bad");return}
+  SETF.site={...(SETF.site||{radius:150,grace:15}),lat:p.lat,lng:p.lng};renderSettings();
+  toast(`تم تحديد الموقع (دقة ±${p.acc} م) — اضغط «حفظ الإعدادات»`);
+}
 document.addEventListener("input",e=>{const el=e.target.closest("[data-sf]");if(!el||!SETF)return;const k=el.dataset.sf.split(".");SETF[k[0]][+k[1]][k[2]]=el.value});
 async function saveSettings(){
   for(const s of SETF.shifts){if(!s.name.trim()||!s.start||!s.end){toast("أكمل بيانات كل وردية","bad");return}}
@@ -1757,7 +1846,7 @@ async function saveSettings(){
   if(GAS){guards=SETF.guards.map(g=>({name:String(g.name||"").trim(),pin:String(g.pin||"").trim()})).filter(g=>g.name||g.pin);
     for(const g of guards){if(!g.name||!g.pin){toast("لكل حارس اسم ورقم سري","bad");return}if(!/^\d{4,12}$/.test(g.pin)){toast(`الرقم السري لـ ${g.name} يكون 4 أرقام أو أكثر`,"bad");return}}
     const seen={};for(const g of guards){if(seen[g.pin]){toast(`الرقم ${g.pin} مكرر`,"bad");return}seen[g.pin]=1}}
-  const data={shifts:SETF.shifts.map(s=>({id:s.id,name:s.name.trim(),start:s.start,end:s.end})),guards,startDate:SETF.startDate||"",gateForGuards:!!SETF.gateForGuards,handoverOff:!!SETF.handoverOff,updatedAt:isoNow(),updatedBy:S.uid};
+  const data={shifts:SETF.shifts.map(s=>({id:s.id,name:s.name.trim(),start:s.start,end:s.end})),guards,startDate:SETF.startDate||"",gateForGuards:!!SETF.gateForGuards,handoverOff:!!SETF.handoverOff,site:SETF.site||null,updatedAt:isoNow(),updatedBy:S.uid};
   const ref=S.db.doc("config/settings");
   try{await enqueue(ref.path,()=>ref.set(data));toast("تم حفظ الإعدادات")}catch(e){}
 }
@@ -1777,6 +1866,7 @@ document.addEventListener("input",e=>{
 document.addEventListener("change",e=>{
   const id=e.target.id;
   if(id==="pr-cam"){addPhoto(e.target);return}
+  if(id==="att-in"||id==="att-out"){attendShot(e.target,id==="att-in"?"in":"out");return}
   if(id==="h-date"||id==="h-shift"){HSel.date=$("#h-date").value||HSel.date;HSel.shiftId=$("#h-shift").value;subscribeHandover();renderHandover()}
   else if(id==="p-date"||id==="p-shift"){PSel.date=$("#p-date").value||PSel.date;PSel.shiftId=$("#p-shift").value;if(prTimer){clearTimeout(prTimer);prTimer=null;savePatrolRounds()}subscribePatrol();renderPatrol()}
   else if(id==="rf-from"||id==="rf-to"){const f=$("#rf-from").value,t=$("#rf-to").value;if(f&&t&&f<=t){RF.from=f;RF.to=t;subscribeRecords();renderRecList()}}
@@ -1801,6 +1891,8 @@ document.addEventListener("click",e=>{
   else if(a==="hAccept")acceptHandover();
   else if(a==="rStart")startRound();
   else if(a==="rEnd")endRound();
+  else if(a==="siteHere"){if(S.isOwner)siteHere(el)}
+  else if(a==="attLoad")loadAttReport();
   else if(a==="phView")openPhotos(el.dataset.ids.split(",").filter(Boolean),el.dataset.t);
   else if(a==="phClose"){const o=document.getElementById("phov");if(o){o.hidden=true;o.innerHTML=""}}
   else if(a==="phDel"){const pa=PR.active;if(pa&&canEditData()){pa.photos=(pa.photos||[]).filter(p=>p.id!==el.dataset.id);renderPhotoBox();schedulePatrolSave(200)}}
@@ -1858,8 +1950,8 @@ if(GAS&&!HAS_RUN&&"serviceWorker" in navigator&&(location.protocol==="https:"||l
 function startSubs(db){
   S.ready=true;renderBanner();renderTabs();
   db.doc("config/settings").onSnapshot(snap=>{
-    if(snap.exists){const d=snap.data();S.settings={startDate:d.startDate||"",gateForGuards:!!d.gateForGuards,handoverOff:!!d.handoverOff,shifts:(d.shifts&&d.shifts.length?d.shifts:DEFAULT_SETTINGS.shifts),guards:(d.guards||[]).map(g=>typeof g==="string"?g:g.name).filter(Boolean)};S.guardObjs=(d.guards||[]).filter(g=>g&&typeof g==="object").map(g=>({name:g.name||"",pin:String(g.pin||"")}))}
-    renderBanner();renderTabs();if((S.view==="gate"&&!gateOn())||(S.view==="handover"&&!hOn()))go("home");if(S.view==="records"&&!hOn()&&RF.type==="handover")renderRecords();{const t=document.getElementById("g-trial");if(t)t.hidden=!!S.settings.gateForGuards}
+    if(snap.exists){const d=snap.data();S.settings={startDate:d.startDate||"",gateForGuards:!!d.gateForGuards,handoverOff:!!d.handoverOff,site:(d.site&&isFinite(+d.site.lat)&&isFinite(+d.site.lng))?{lat:+d.site.lat,lng:+d.site.lng,radius:+d.site.radius||150,grace:isFinite(+d.site.grace)?+d.site.grace:15}:null,shifts:(d.shifts&&d.shifts.length?d.shifts:DEFAULT_SETTINGS.shifts),guards:(d.guards||[]).map(g=>typeof g==="string"?g:g.name).filter(Boolean)};S.guardObjs=(d.guards||[]).filter(g=>g&&typeof g==="object").map(g=>({name:g.name||"",pin:String(g.pin||"")}))}
+    renderBanner();renderTabs();if((S.view==="gate"&&!gateOn())||(S.view==="handover"&&!hOn()))go("home");if(S.view==="records"&&!hOn()&&RF.type==="handover")renderRecords();if(S.view==="attend"&&!document.activeElement?.matches("input"))renderAttend();{const t=document.getElementById("g-trial");if(t)t.hidden=!!S.settings.gateForGuards}
     if(S.view!=="settings"){SETF=null;if(!$("#modal").hidden||document.activeElement?.matches("input,textarea"))return;if(S.view==="home")renderHome();renderPill()}
   },e=>console.warn(e));
   const from=addDays(ymd(new Date()),-45);
