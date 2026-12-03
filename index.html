@@ -365,12 +365,12 @@ footer.ft{border-top:1px solid var(--line);padding-block:14px;font-size:.78rem;c
   </header>
   <div class="wrap" id="banner"></div>
   <main class="wrap" id="view"></main>
-  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.3</b> · يعمل بدون إنترنت</div></div></footer>
+  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.4</b> · يعمل بدون إنترنت</div></div></footer>
 </div>
 <div id="modal" hidden dir="rtl"></div>
 <div id="login" hidden dir="rtl"><div class="lbox"><div class="logo"><img id="loginlogo" alt="مناف"></div><div><h2>السجلات الأمنية الرقمية</h2><div class="en">Manaf · Security Department</div></div>
 <form id="loginform" autocomplete="off"><label for="pin" style="font-weight:600">الرقم السري <span class="en">PIN</span></label><input id="pin" type="password" inputmode="numeric" maxlength="12"><button class="btn primary big block" type="submit">دخول</button><div id="loginerr" class="err"></div></form>
-<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.3</b> · يعمل بدون إنترنت</div></div></div>
+<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.4</b> · يعمل بدون إنترنت</div></div></div>
 <div id="toast" aria-live="polite"></div>
 
 <script>
@@ -605,9 +605,9 @@ document.addEventListener("submit",async e=>{
 });
 function guardsCardGas(){
   return `<div class="card"><div class="cardhead"><div><h3>أفراد الأمن والأرقام السرية</h3><div class="en">Each guard signs in with their own PIN</div></div><span class="chip brand">${SETF.guards.length}</span></div>
-    <div>${SETF.guards.length?SETF.guards.map((g,i)=>`<div class="gprow"><div class="field"><label>الاسم</label><input type="text" id="gp-name-${i}" data-sf="guards.${i}.name" value="${esc(g.name||"")}"></div><div class="field"><label>الرقم السري</label><input type="text" inputmode="numeric" id="gp-pin-${i}" data-sf="guards.${i}.pin" value="${esc(g.pin||"")}" class="mono"></div><div class="field"><label>الوردية</label><select id="gp-shift-${i}" data-sf="guards.${i}.shift"><option value="">— غير محدد —</option>${SETF.shifts.map(s=>`<option value="${esc(s.id)}" ${g.shift===s.id?"selected":""}>${esc(s.name)}</option>`).join("")}</select></div><button class="btn ghost" data-act="gpDel" data-i="${i}">حذف</button></div>`).join(""):'<div class="empty"><b>لا يوجد حراس بعد</b>أضف كل حارس برقم سري خاص به (4 أرقام أو أكثر).</div>'}</div>
+    <div>${SETF.guards.length?SETF.guards.map((g,i)=>`<div class="gprow"><div class="field"><label>الاسم</label><input type="text" id="gp-name-${i}" data-sf="guards.${i}.name" value="${esc(g.name||"")}"></div><div class="field"><label>الرقم السري</label><input type="text" inputmode="numeric" id="gp-pin-${i}" data-sf="guards.${i}.pin" value="${esc(g.pin||"")}" class="mono"></div><div class="field"><label>الوردية</label><select id="gp-shift-${i}" data-sf="guards.${i}.shift"><option value="">— غير محدد —</option><option value="*" ${g.shift==="*"?"selected":""}>جوكر — يغطي أي وردية</option>${SETF.shifts.map(s=>`<option value="${esc(s.id)}" ${g.shift===s.id?"selected":""}>${esc(s.name)}</option>`).join("")}</select></div><button class="btn ghost" data-act="gpDel" data-i="${i}">حذف</button></div>`).join(""):'<div class="empty"><b>لا يوجد حراس بعد</b>أضف كل حارس برقم سري خاص به (4 أرقام أو أكثر).</div>'}</div>
     <div class="row" style="margin-top:10px"><button class="btn" data-act="gpAdd">+ إضافة حارس</button><button class="btn ghost" data-act="gpGen">توليد أرقام للفارغ</button></div>
-    <p class="muted" style="font-size:.82rem;margin-bottom:0">الوردية تحدد مين المطلوب يسجّل حضور في كل وردية، ويُحسب التأخير على بدايتها. بعد الحفظ أعطِ كل حارس رقمه. لإيقاف حارس احذفه من القائمة فيتوقف دخوله فوراً.</p></div>`;
+    <p class="muted" style="font-size:.82rem;margin-bottom:0">الوردية تحدد مين المطلوب يسجّل حضور في كل وردية، ويُحسب التأخير على بدايتها. «جوكر» ما له وردية ثابتة: يغطي أي وردية ويُحسب على الوردية اللي حضر لها. بعد الحفظ أعطِ كل حارس رقمه. لإيقاف حارس احذفه من القائمة فيتوقف دخوله فوراً.</p></div>`;
 }
 function gasHelpCard(){
   return `<div class="card"><h3>طريقة عمل النظام</h3><div class="en" style="margin-bottom:8px">How it works</div>
@@ -1165,6 +1165,9 @@ const attMine=()=>{const L=lsGet("att-mine")||[];return L.filter(x=>x.guard===AU
 const tHM=iso=>{const d=new Date(iso);return isNaN(d)?"":String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
 function attState(x){if(GAS&&STORE.hasPending("att/"+x.id))return`<span class="chip warn">⏳ بانتظار الإرسال</span>`;if(ATT_SRV&&!ATT_SRV.some(s=>s.id===x.id)&&Date.now()-new Date(x.at).getTime()>120000)return`<span class="chip bad">لم يُقبل</span>`;return`<span class="chip ok">✓ مسجّل</span>`}
 const gShiftOf=n=>shiftById((S.settings.guardShift||{})[n]||"")||null;
+const isJoker=n=>(S.settings.guardShift||{})[n]==="*";
+const ATT_OFF=["غياب","إجازة","إجازة مرضية","راحة"];
+const offChip=st=>`<span class="chip ${st==="غياب"?"bad":"na"}">${esc(st)}</span>`;
 const attGrace=()=>{const g=S.settings.site&&S.settings.site.grace;return isFinite(+g)?+g:15};
 /* the shift whose check-in window is open now: started already, or starting within 90 minutes */
 function attWindowShift(now=new Date()){let best=null;for(const off of [-1,0,1]){const d=new Date(now);d.setDate(d.getDate()+off);const day=ymd(d);for(const s of shiftsL()){const st=shiftStartDate(day,s);if(st.getTime()<=now.getTime()+90*60000&&(!best||st>best.st))best={shift:s,date:day,st}}}return best}
@@ -1173,13 +1176,15 @@ function attShiftCard(){
   const w=attWindowShift();if(!w)return"";const GS=S.settings.guardShift||{};const grace=attGrace();
   const exp=(S.settings.guards||[]).filter(n=>GS[n]===w.shift.id);const st=w.st.getTime(),now=Date.now();
   const R=attRecs().filter(x=>{if(x.type!=="in")return false;if(!x.local)return x.date===w.date&&x.shift===w.shift.name;const t=new Date(x.at).getTime();return t>=st-3*3600000&&t<=st+8*3600000});
+  const OFF=attRecs().filter(x=>x.type==="off"&&x.date===w.date&&x.shift===w.shift.name);
   const first=n=>R.filter(x=>x.guard===n).sort((a,b)=>a.at<b.at?-1:1)[0];
   const cover=[...new Set(R.map(x=>x.guard))].filter(n=>!exp.includes(n));
-  const row=(n,c)=>{const x=first(n);let chip;
-    if(x){let late=+x.late||0;if(x.local){const m=Math.round((new Date(x.at).getTime()-st)/60000);late=m>grace?m:0}
+  const row=(n,c)=>{const x=first(n),off=OFF.find(o=>o.guard===n);let chip;
+    if(!x&&off)chip=offChip(off.status);
+    else if(x){let late=+x.late||0;if(x.local){const m=Math.round((new Date(x.at).getTime()-st)/60000);late=m>grace?m:0}
       chip=late>0?`<span class="chip bad">متأخر ${late} د · <span class="mono">${tHM(x.at)}</span></span>`:`<span class="chip ok">✓ حضر <span class="mono">${tHM(x.at)}</span></span>`}
     else chip=now>st+grace*60000?`<span class="chip bad">✗ لم يسجّل</span>`:`<span class="chip warn">⏳ لم يسجّل بعد</span>`;
-    return `<div class="attrow"><b>${esc(n)}</b>${c?`<span class="chip na">تغطية</span>`:""}${n===AUTH.name?`<span class="chip brand">أنت</span>`:""}<span style="flex:1"></span>${chip}</div>`};
+    return `<div class="attrow"><b>${esc(n)}</b>${c?`<span class="chip na">${isJoker(n)?"جوكر":"تغطية"}</span>`:""}${n===AUTH.name?`<span class="chip brand">أنت</span>`:""}<span style="flex:1"></span>${chip}</div>`};
   return `<div class="card"><div class="cardhead"><div><h3>${now>=st?"الوردية الحالية":"الوردية القادمة"}: ${esc(w.shift.name)}</h3><div class="en">${esc(dGs(w.date))} · <span class="mono">⁦${esc(w.shift.start)} – ${esc(w.shift.end)}⁩</span> · المطلوب منهم تسجيل الحضور</div></div><button class="btn ghost" data-act="attRefresh">تحديث</button></div>
     ${exp.length?exp.map(n=>row(n,false)).join(""):`<div class="empty">${S.isOwner?`ما فيه حراس محددين لهذي الوردية — حدد وردية كل حارس من <a href="#settings">الإعدادات</a>.`:"ما فيه حراس محددين لهذي الوردية."}</div>`}${cover.map(n=>row(n,true)).join("")}</div>`;
 }
@@ -1221,7 +1226,7 @@ async function loadAttReport(){
 }
 function attGroups(){
   const R=(ATT_REP||[]).slice().sort((a,b)=>a.at<b.at?-1:1);const days={};
-  R.forEach(x=>{const k=x.date+"|"+x.guard+"|"+(x.shift||"");(days[k]=days[k]||{date:x.date,guard:x.guard,shift:x.shift,ins:[],outs:[]})[x.type==="in"?"ins":"outs"].push(x)});
+  R.forEach(x=>{const k=x.date+"|"+x.guard+"|"+(x.shift||"");(days[k]=days[k]||{date:x.date,guard:x.guard,shift:x.shift,ins:[],outs:[],offs:[]})[x.type==="in"?"ins":x.type==="out"?"outs":"offs"].push(x)});
   const so=n=>{const i=shiftsL().findIndex(s=>s.name===n);return i<0?99:i};
   return Object.values(days).sort((a,b)=>a.date!==b.date?(a.date<b.date?1:-1):so(a.shift)!==so(b.shift)?so(a.shift)-so(b.shift):(a.guard<b.guard?-1:1));
 }
@@ -1229,20 +1234,22 @@ function attGroups(){
 function attMissingToday(R){
   const today=ymd(new Date()),now=Date.now(),grace=attGrace(),out=[];
   (S.settings.guards||[]).forEach(n=>{const s=gShiftOf(n);if(!s)return;const st=shiftStartDate(today,s).getTime();if(now<st+grace*60000)return;
-    if(!R.some(x=>x.type==="in"&&x.guard===n&&x.date===today))out.push({n,s})});
+    if(!R.some(x=>(x.type==="in"||x.type==="off")&&x.guard===n&&x.date===today))out.push({n,s})});
   return out;
 }
 function attReportHtml(){
   const R=(ATT_REP||[]).slice();const rows=attGroups();const today=ymd(new Date());
   const missing=AT.from<=today&&AT.to>=today?attMissingToday(R):[];
   const lateN=rows.filter(r=>r.ins[0]&&r.ins[0].late>0).length;
-  const unassigned=(S.settings.guards||[]).filter(n=>!gShiftOf(n));
-  return `<div class="row" style="gap:8px;margin-bottom:8px"><span class="chip na">${rows.length} حضور</span>${lateN?`<span class="chip bad">${lateN} متأخر</span>`:""}${missing.length?`<span class="chip warn">${missing.length} ما سجّلوا اليوم</span>`:""}</div>
+  const unassigned=(S.settings.guards||[]).filter(n=>!gShiftOf(n)&&!isJoker(n));const ed=S.isOwner&&canEditData();
+  const offN=rows.filter(r=>!r.ins.length&&r.offs.length).length;
+  return `<div class="row" style="gap:8px;margin-bottom:8px"><span class="chip na">${rows.length-offN} حضور</span>${offN?`<span class="chip na">${offN} غياب / إجازة</span>`:""}${lateN?`<span class="chip bad">${lateN} متأخر</span>`:""}${missing.length?`<span class="chip warn">${missing.length} ما سجّلوا اليوم</span>`:""}<span style="flex:1"></span>${ed?`<button class="btn" data-act="attAdd">+ تسجيل حضور / غياب يدوي</button>`:""}</div>
   ${missing.length?`<div class="muted" style="font-size:.85rem;margin-bottom:8px"><b>ما سجّلوا حضور اليوم:</b> ${missing.map(m=>`${esc(m.n)} (${esc(m.s.name)})`).join("، ")}</div>`:""}
   ${unassigned.length?`<div class="muted" style="font-size:.82rem;margin-bottom:8px">بدون وردية محددة: ${unassigned.map(esc).join("، ")} — حددها من <a href="#settings">الإعدادات</a>.</div>`:""}
-  ${rows.length?`<div class="rounds"><table class="tbl"><thead><tr><th>التاريخ</th><th>الحارس</th><th>الوردية</th><th>الحضور</th><th>التأخير</th><th>الانصراف</th><th>المسافة</th><th>صور</th>${S.isOwner&&canEditData()?"<th></th>":""}</tr></thead><tbody>
-  ${rows.map(r=>{const i=r.ins[0],o=r.outs[r.outs.length-1];const ids=[...r.ins,...r.outs].map(x=>x.id);
-    return `<tr><td>${esc(dGs(r.date))}</td><td><b>${esc(r.guard)}</b>${i&&/تغطية/.test(i.note||"")?` <span class="chip na">تغطية</span>`:""}</td><td>${esc(r.shift||"—")}</td><td class="mono">${i?tHM(i.at):"—"}</td><td>${i?(i.late>0?`<span class="chip bad">${i.late} د</span>`:`<span class="chip ok">في الوقت</span>`):"—"}</td><td class="mono">${o?tHM(o.at):`<span class="muted">—</span>`}</td><td class="mono">${i&&i.dist!==""?i.dist+" م":""}</td><td><button type="button" class="phlink" data-act="phView" data-ids="${esc(ids.join(","))}" data-t="${esc(r.guard+" · "+dGs(r.date))}">📷 ${ids.length}</button></td>${S.isOwner&&canEditData()?`<td><button type="button" class="btn ghost" data-act="attDel" data-ids="${esc(ids.join(","))}" data-n="${esc(r.guard)}">حذف</button></td>`:""}</tr>`}).join("")}
+  ${rows.length?`<div class="rounds"><table class="tbl"><thead><tr><th>التاريخ</th><th>الحارس</th><th>الوردية</th><th>الحضور</th><th>التأخير</th><th>الانصراف</th><th>المسافة</th><th>صور</th>${ed?"<th></th>":""}</tr></thead><tbody>
+  ${rows.map(r=>{const i=r.ins[0],o=r.outs[r.outs.length-1],off=!i&&r.offs[0];const all=[...r.ins,...r.outs,...r.offs];const ids=all.map(x=>x.id),pids=all.filter(x=>x.photo&&!x.manual).map(x=>x.id);
+    const man=all.some(x=>x.manual||/تعديل المسؤول/.test(x.note||""));const cov=i&&/تغطية|جوكر/.test(i.note||"");
+    return `<tr><td>${esc(dGs(r.date))}</td><td><b>${esc(r.guard)}</b>${cov?` <span class="chip na">${isJoker(r.guard)?"جوكر":"تغطية"}</span>`:""}${man?` <span class="chip na" title="${esc(all.map(x=>x.note).filter(Boolean).join(" · "))}">يدوي</span>`:""}</td><td>${esc(r.shift||"—")}</td>${off?`<td colspan="3">${offChip(off.status)}</td>`:`<td class="mono">${i?tHM(i.at):"—"}</td><td>${i?(i.late>0?`<span class="chip bad">${i.late} د</span>`:`<span class="chip ok">في الوقت</span>`):"—"}</td><td class="mono">${o?tHM(o.at):`<span class="muted">—</span>`}</td>`}<td class="mono">${i&&i.dist!==""&&i.dist!=null?i.dist+" م":""}</td><td>${pids.length?`<button type="button" class="phlink" data-act="phView" data-ids="${esc(pids.join(","))}" data-t="${esc(r.guard+" · "+dGs(r.date))}">📷 ${pids.length}</button>`:`<span class="muted">—</span>`}</td>${ed?`<td style="white-space:nowrap"><button type="button" class="btn ghost" data-act="attEdit" data-g="${esc(r.guard)}" data-d="${esc(r.date)}" data-s="${esc(r.shift||"")}">تعديل</button><button type="button" class="btn ghost" data-act="attDel" data-ids="${esc(ids.join(","))}" data-n="${esc(r.guard)}">حذف</button></td>`:""}</tr>`}).join("")}
   </tbody></table></div>`:`<div class="empty">لا يوجد تسجيل حضور في هذه الفترة</div>`}`;
 }
 const attFile=ext=>`Guard-Attendance_${AT.from}${AT.to!==AT.from?"_to_"+AT.to:""}.${ext}`;
@@ -1255,11 +1262,12 @@ function attHrData(){
   const names=[...new Set([...(S.settings.guards||[]),...R.map(x=>x.guard)])].filter(n=>(S.settings.guards||[]).includes(n)||R.some(x=>x.guard===n));
   names.sort((a,b)=>so(a)-so(b));
   const now=Date.now(),grace=attGrace();
-  const guards=names.map(n=>{const s=gShiftOf(n);const sum={present:0,ontime:0,late:0,lateMin:0,none:0,noOut:0};
-    const cells=days.map(d=>{const i=R.find(x=>x.guard===n&&x.date===d&&x.type==="in");const o=R.filter(x=>x.guard===n&&x.date===d&&x.type==="out").pop();
-      if(i){sum.present++;if(i.late>0){sum.late++;sum.lateMin+=+i.late}else sum.ontime++;const ss=s||shiftsL()[0];const dur=((toMin(ss.end)-toMin(ss.start))%1440+1440)%1440||1440;const ended=now>shiftStartDate(d,ss).getTime()+dur*60000;if(!o&&ended)sum.noOut++;return{k:"in",t:tHM(i.at),late:+i.late||0,out:o?tHM(o.at):(ended?"":"-"),cover:/تغطية/.test(i.note||"")}}
-      const st=shiftStartDate(d,s||shiftsL()[0]).getTime();if(now>st+grace*60000){sum.none++;return{k:"none"}}return{k:"future"}});
-    return{name:n,shift:s?s.name:"غير محدد",cells,sum}});
+  const guards=names.map(n=>{const s=gShiftOf(n);const sum={present:0,ontime:0,late:0,lateMin:0,none:0,noOut:0,abs:0,leave:0};
+    const jk=isJoker(n);const cells=days.map(d=>{const i=R.find(x=>x.guard===n&&x.date===d&&x.type==="in");const off=!i&&R.find(x=>x.guard===n&&x.date===d&&x.type==="off");
+      if(off){if(off.status==="غياب")sum.abs++;else sum.leave++;return{k:"off",st:off.status}}const o=R.filter(x=>x.guard===n&&x.date===d&&x.type==="out").pop();
+      if(i){sum.present++;if(i.late>0){sum.late++;sum.lateMin+=+i.late}else sum.ontime++;const ss=s||shiftsL()[0];const dur=((toMin(ss.end)-toMin(ss.start))%1440+1440)%1440||1440;const ended=now>shiftStartDate(d,ss).getTime()+dur*60000;if(!o&&ended)sum.noOut++;return{k:"in",t:tHM(i.at),late:+i.late||0,out:o?tHM(o.at):(ended?"":"-"),cover:!jk&&/تغطية/.test(i.note||""),man:!!i.manual||/تعديل المسؤول/.test(i.note||"")}}
+      if(jk)return{k:"future"};const st=shiftStartDate(d,s||shiftsL()[0]).getTime();if(now>st+grace*60000){sum.none++;return{k:"none"}}return{k:"future"}});
+    return{name:n,shift:jk?"جوكر":s?s.name:"غير محدد",cells,sum,jk}});
   return{days,guards};
 }
 async function attXlsx(){
@@ -1267,10 +1275,10 @@ async function attXlsx(){
   let X;try{X=await loadXLSX()}catch(e){toast("تعذّر تحميل أداة Excel","bad");return}
   const G=attGroups();if(!G.length){toast("لا توجد بيانات للتصدير","bad");return}
   const H=attHrData();
-  const s0=H.guards.map(g=>({"الحارس":g.name,"الوردية":g.shift,"أيام الحضور":g.sum.present,"في الوقت":g.sum.ontime,"مرات التأخير":g.sum.late,"مجموع التأخير (دقيقة)":g.sum.lateMin,"أيام بدون تسجيل":g.sum.none,"بدون تسجيل انصراف":g.sum.noOut}));
-  const s00=H.guards.map(g=>{const o={"الحارس":g.name,"الوردية":g.shift};H.days.forEach((d,k)=>{const c=g.cells[k];o[d.slice(8)+" "+WD[new Date(d+"T12:00:00").getDay()]]=c.k==="in"?c.t+(c.late?` (+${c.late})`:""):c.k==="none"?"—":""});return o});
-  const s1=G.map(r=>{const i=r.ins[0],o=r.outs[r.outs.length-1];return{"التاريخ":r.date,"الحارس":r.guard,"الوردية":r.shift||"","وقت الحضور":i?tHM(i.at):"","التأخير (دقيقة)":i?(i.late||0):"","وقت الانصراف":o?tHM(o.at):"","المسافة عن الموقع (م)":i&&i.dist!==""?i.dist:"","عدد الصور":r.ins.length+r.outs.length}});
-  const s2=(ATT_REP||[]).slice().sort((a,b)=>a.at<b.at?-1:1).map(x=>({"التاريخ":x.date,"الحارس":x.guard,"الوردية":x.shift||"","النوع":x.type==="in"?"حضور":"انصراف","الوقت":tHM(x.at),"التأخير (دقيقة)":x.type==="in"?(x.late||0):"","المسافة (م)":x.dist,"دقة GPS (م)":x.acc,"ملاحظة":x.note||""}));
+  const s0=H.guards.map(g=>({"الحارس":g.name,"الوردية":g.shift,"أيام الحضور":g.sum.present,"في الوقت":g.sum.ontime,"مرات التأخير":g.sum.late,"مجموع التأخير (دقيقة)":g.sum.lateMin,"غياب":g.sum.abs,"إجازة / راحة":g.sum.leave,"أيام بدون تسجيل":g.jk?"":g.sum.none,"بدون تسجيل انصراف":g.sum.noOut}));
+  const s00=H.guards.map(g=>{const o={"الحارس":g.name,"الوردية":g.shift};H.days.forEach((d,k)=>{const c=g.cells[k];o[d.slice(8)+" "+WD[new Date(d+"T12:00:00").getDay()]]=c.k==="in"?c.t+(c.late?` (+${c.late})`:""):c.k==="off"?c.st:c.k==="none"?"—":""});return o});
+  const s1=G.map(r=>{const i=r.ins[0],o=r.outs[r.outs.length-1];return{"التاريخ":r.date,"الحارس":r.guard,"الوردية":r.shift||"","الحالة":i?"حاضر":(r.offs[0]?r.offs[0].status:""),"وقت الحضور":i?tHM(i.at):"","التأخير (دقيقة)":i?(i.late||0):"","وقت الانصراف":o?tHM(o.at):"","المسافة عن الموقع (م)":i&&i.dist!==""?i.dist:"","عدد الصور":[...r.ins,...r.outs].filter(x=>!x.manual).length}});
+  const s2=(ATT_REP||[]).slice().sort((a,b)=>a.at<b.at?-1:1).map(x=>({"التاريخ":x.date,"الحارس":x.guard,"الوردية":x.shift||"","النوع":x.type==="in"?"حضور":x.type==="out"?"انصراف":x.status,"الوقت":x.type==="off"?"":tHM(x.at),"التأخير (دقيقة)":x.type==="in"?(x.late||0):"","المسافة (م)":x.dist,"دقة GPS (م)":x.acc,"ملاحظة":x.note||""}));
   const wb=X.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
   X.utils.book_append_sheet(wb,X.utils.json_to_sheet(s0),"ملخص الحراس");X.utils.book_append_sheet(wb,X.utils.json_to_sheet(s00),"الكشف اليومي");
   X.utils.book_append_sheet(wb,X.utils.json_to_sheet(s1),"ملخص الحضور");X.utils.book_append_sheet(wb,X.utils.json_to_sheet(s2),"كل التسجيلات");
@@ -1283,14 +1291,15 @@ function attHrHtml(H){
   const tot=H.guards.reduce((a,g)=>{a.p+=g.sum.present;a.l+=g.sum.late;a.m+=g.sum.lateMin;return a},{p:0,l:0,m:0});
   const head=`<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1f3a12;padding-bottom:10px;margin-bottom:12px"><div><div style="font-size:24px;font-weight:700">كشف حضور أفراد الأمن</div><div style="font-size:13px;color:#444">Security Guards Attendance Sheet — for Human Resources</div></div><div style="text-align:left;font-size:14px;color:#333"><b>شركة مناف للصناعات الغذائية</b><br>إدارة الأمن والسلامة</div></div>
     <div style="font-size:15px;margin-bottom:12px">الفترة: <b>${esc(dG(AT.from))}</b>${AT.to!==AT.from?` إلى <b>${esc(dG(AT.to))}</b>`:""} · عدد الأيام: <b>${nd}</b> · عدد الحراس: <b>${H.guards.length}</b> · أيام الحضور: <b>${tot.p}</b> · حالات التأخير: <b>${tot.l}</b> (${tot.m} دقيقة)</div>`;
-  const sum=`<table style="width:100%;border-collapse:collapse;margin-bottom:14px"><thead><tr style="background:#e3ead9">${["م","الحارس","الوردية","أيام الحضور","في الوقت","مرات التأخير","مجموع التأخير","أيام بدون تسجيل","بدون تسجيل انصراف"].map(h=>`<th style="${td};font-weight:700">${h}</th>`).join("")}</tr></thead><tbody>
-    ${H.guards.map((g,k)=>`<tr><td style="${td}">${k+1}</td><td style="${td};font-weight:700;text-align:right">${esc(g.name)}</td><td style="${td}">${esc(g.shift)}</td><td style="${td};font-weight:700">${g.sum.present}</td><td style="${td}">${g.sum.ontime}</td><td style="${td};${g.sum.late?"color:#b3261e;font-weight:700":""}">${g.sum.late}</td><td style="${td};${g.sum.lateMin?"color:#b3261e":""}">${g.sum.lateMin?g.sum.lateMin+" دقيقة":"—"}</td><td style="${td}">${g.sum.none}</td><td style="${td}">${g.sum.noOut}</td></tr>`).join("")}</tbody></table>`;
+  const sum=`<table style="width:100%;border-collapse:collapse;margin-bottom:14px"><thead><tr style="background:#e3ead9">${["م","الحارس","الوردية","أيام الحضور","في الوقت","مرات التأخير","مجموع التأخير","غياب","إجازة / راحة","أيام بدون تسجيل","بدون تسجيل انصراف"].map(h=>`<th style="${td};font-weight:700">${h}</th>`).join("")}</tr></thead><tbody>
+    ${H.guards.map((g,k)=>`<tr><td style="${td}">${k+1}</td><td style="${td};font-weight:700;text-align:right">${esc(g.name)}</td><td style="${td}">${esc(g.shift)}</td><td style="${td};font-weight:700">${g.sum.present}</td><td style="${td}">${g.sum.ontime}</td><td style="${td};${g.sum.late?"color:#b3261e;font-weight:700":""}">${g.sum.late}</td><td style="${td};${g.sum.lateMin?"color:#b3261e":""}">${g.sum.lateMin?g.sum.lateMin+" دقيقة":"—"}</td><td style="${td};${g.sum.abs?"color:#b3261e;font-weight:700":""}">${g.sum.abs}</td><td style="${td}">${g.sum.leave}</td><td style="${td}">${g.jk?"—":g.sum.none}</td><td style="${td}">${g.sum.noOut}</td></tr>`).join("")}</tbody></table>`;
   const ctd=B+`padding:3px 1px;font-size:${cf}px;text-align:center;width:${cw}px;line-height:1.25`;
   const mat=`<div style="font-size:15px;font-weight:700;margin:4px 0 6px">التفصيل اليومي — وقت الحضور لكل يوم</div><table style="width:100%;border-collapse:collapse;table-layout:fixed"><thead><tr style="background:#e3ead9"><th style="${B}padding:4px;font-size:13px;width:150px">الحارس</th>${H.days.map(d=>{const w=new Date(d+"T12:00:00").getDay();return`<th style="${ctd};font-weight:700;${w===5?"background:#d3dcc6":""}">${+d.slice(8)}<br><span style="font-weight:400;font-size:${cf-2}px">${WD[w].replace("ال","").slice(0,nd>16?2:5)}</span></th>`}).join("")}</tr></thead><tbody>
     ${H.guards.map(g=>`<tr><td style="${B}padding:4px 6px;font-size:13px;font-weight:700;text-align:right">${esc(g.name)}<div style="font-weight:400;font-size:11px;color:#555">${esc(g.shift)}</div></td>${g.cells.map((c,k)=>{const fri=new Date(H.days[k]+"T12:00:00").getDay()===5;
-      if(c.k==="in")return`<td style="${ctd};${c.late?"background:#fde3e0;color:#b3261e;font-weight:700":"background:#e6f2df"}">${c.t}${c.late?`<br>+${c.late}`:""}${c.out?"":"<sup>•</sup>"}${c.cover?"<sup>ت</sup>":""}</td>`;
+      if(c.k==="in")return`<td style="${ctd};${c.late?"background:#fde3e0;color:#b3261e;font-weight:700":"background:#e6f2df"}">${c.t}${c.late?`<br>+${c.late}`:""}${c.out?"":"<sup>•</sup>"}${c.cover?"<sup>ت</sup>":""}${c.man?"<sup>*</sup>":""}</td>`;
+      if(c.k==="off"){const L={"غياب":"غ","إجازة":"إج","إجازة مرضية":"م","راحة":"ر"};return`<td style="${ctd};font-weight:700;${c.st==="غياب"?"background:#f9d3ce;color:#8c1d18":"background:#e8eaf4;color:#333"}">${L[c.st]||esc(c.st)}</td>`}
       if(c.k==="none")return`<td style="${ctd};color:#888;${fri?"background:#eef1ea":""}">—</td>`;return`<td style="${ctd};${fri?"background:#eef1ea":""}"></td>`}).join("")}</tr>`).join("")}</tbody></table>
-    <div style="font-size:12px;color:#444;margin-top:6px;display:flex;gap:18px;flex-wrap:wrap"><span><span style="background:#e6f2df;padding:0 6px">07:55</span> حضر في الوقت</span><span><span style="background:#fde3e0;color:#b3261e;font-weight:700;padding:0 6px">08:40 +40</span> متأخر (بالدقائق)</span><span>— لا يوجد تسجيل حضور (غياب أو راحة)</span><span>• لم يسجّل انصراف</span><span>ت تغطية وردية غيره</span><span>العمود المظلل: الجمعة</span></div>`;
+    <div style="font-size:12px;color:#444;margin-top:6px;display:flex;gap:18px;flex-wrap:wrap"><span><span style="background:#e6f2df;padding:0 6px">07:55</span> حضر في الوقت</span><span><span style="background:#fde3e0;color:#b3261e;font-weight:700;padding:0 6px">08:40 +40</span> متأخر (بالدقائق)</span><span><b style="color:#8c1d18">غ</b> غياب</span><span><b>إج</b> إجازة · <b>م</b> مرضية · <b>ر</b> راحة</span><span>— لا يوجد تسجيل</span><span>* أدخله أو عدّله المسؤول</span><span>• لم يسجّل انصراف</span><span>ت تغطية وردية غيره</span><span>العمود المظلل: الجمعة</span></div>`;
   const sig=`<div style="display:flex;gap:30px;margin-top:26px;font-size:14px">${["أعدّه: مسؤول الأمن والسلامة","اعتماد: مدير المصنع","استلمه: الموارد البشرية"].map(t=>`<div style="flex:1;border-top:1px solid #333;padding-top:6px"><b>${t}</b><div style="margin-top:6px;color:#555">الاسم: ................................</div><div style="margin-top:6px;color:#555">التوقيع: .............................. التاريخ: ..............</div></div>`).join("")}</div>
     <div style="margin-top:12px;font-size:11px;color:#666">كل تسجيل حضور موثّق بصورة للبوابة مختومة بالوقت وموقع GPS، ويُتحقق من التواجد داخل نطاق المصنع على الخادم. التأخير يُحسب من بداية وردية الحارس بعد سماح ${attGrace()} دقيقة. · تاريخ الإصدار: ${esc(dG(ymd(new Date())))} ${tHM(new Date().toISOString())}</div>`;
   return head+sum+mat+sig;
@@ -1313,6 +1322,43 @@ async function attPdf(btn){
     await saveFile(`HR-Guard-Attendance_${AT.from}${AT.to!==AT.from?"_to_"+AT.to:""}.pdf`,new Uint8Array(pdf.output("arraybuffer")));
   }catch(e){toast("تعذّر تجهيز PDF — تأكد من الإنترنت","bad")}
   finally{if(btn)btn.disabled=false}
+}
+function attEditOpen(g,d,sName){
+  if(!GAS)return;const names=[...new Set([...(S.settings.guards||[]),...(ATT_REP||[]).map(x=>x.guard)])];
+  const sh=shiftsL().find(x=>x.name===sName)||gShiftOf(g)||shiftsL()[0];
+  const recs=(ATT_REP||[]).filter(x=>x.guard===g&&x.date===d&&x.shift===(sName||sh.name));
+  const i=recs.find(x=>x.type==="in"),o=recs.filter(x=>x.type==="out").pop(),off=recs.find(x=>x.type==="off");
+  const st=i?"حاضر":off?off.status:"حاضر";
+  const opt=(v,t,sel)=>`<option value="${esc(v)}" ${sel?"selected":""}>${esc(t)}</option>`;
+  $("#modal").innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-label="تعديل الحضور">
+    <div class="mhead"><div><b>${g?"تعديل حضور":"تسجيل حضور / غياب يدوي"}</b><div class="muted" style="font-size:.82rem">${g?esc(g)+" · "+esc(dGs(d)):"للحارس اللي نسي يسجّل، أو غياب / إجازة / راحة"}</div></div>
+    <div class="row"><button class="btn" data-act="aeCancel">إلغاء</button><button class="btn primary" data-act="aeSave">حفظ</button></div></div>
+    <div class="mbody"><div class="card"><div class="gform">
+      <div class="field"><label class="req">الحارس</label><select id="ae-g" ${g?"disabled":""}>${g?"":opt("","— اختر —",1)}${names.map(n=>opt(n,n+(isJoker(n)?" (جوكر)":""),n===g)).join("")}</select></div>
+      <div class="field"><label class="req">التاريخ (يوم بداية الوردية)</label><input type="date" id="ae-d" value="${esc(d)}" ${g?"disabled":""}></div>
+      <div class="field"><label class="req">الوردية</label><select id="ae-s" ${g?"disabled":""}>${shiftsL().map(x=>opt(x.id,x.name+" "+x.start+"–"+x.end,x.id===sh.id)).join("")}</select></div>
+      <div class="field"><label class="req">الحالة</label><select id="ae-st">${["حاضر",...ATT_OFF].map(x=>opt(x,x,x===st)).join("")}</select></div>
+      <div class="field ae-t"><label class="req">وقت الحضور</label><input type="time" id="ae-in" value="${i?tHM(i.at):esc(sh.start)}"></div>
+      <div class="field ae-t"><label>وقت الانصراف (اختياري)</label><input type="time" id="ae-out" value="${o?tHM(o.at):""}"></div>
+      <div class="field wide"><label class="req">سبب التعديل <span class="en">يظهر في التقرير وسجل العمليات</span></label><input type="text" id="ae-why" placeholder="مثال: نسي يسجّل — الجوال فاضي شحن / إجازة معتمدة"></div>
+    </div>${i&&!i.manual?`<p class="muted" style="font-size:.82rem;margin:10px 0 0">عنده تسجيل بالصورة الساعة <span class="mono">${tHM(i.at)}</span> — لو غيّرت الوقت ينحفظ الوقت القديم في الملاحظة.</p>`:""}
+    <p class="muted" style="font-size:.82rem;margin:8px 0 0">الغياب والإجازة والراحة تظهر في كشف الموارد البشرية. إذا الحارس عنده تسجيل حضور في نفس الوردية احذفه أول.</p></div></div></div>`;
+  $("#modal").hidden=false;document.body.style.overflow="hidden";attEditToggle();
+}
+function attEditToggle(){const on=val("ae-st")==="حاضر";document.querySelectorAll(".ae-t").forEach(x=>x.style.display=on?"":"none")}
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="ae-st")attEditToggle();if(e.target&&e.target.id==="ae-g"){const s=gShiftOf(e.target.value);if(s&&$("#ae-s")){$("#ae-s").value=s.id;const t=$("#ae-in");if(t&&!t.dataset.touched)t.value=s.start}}if(e.target&&e.target.id==="ae-in")e.target.dataset.touched=1});
+async function attEditSave(btn){
+  const a={guard:val("ae-g"),date:val("ae-d"),shift:val("ae-s"),status:val("ae-st"),inAt:val("ae-in"),outAt:val("ae-out"),reason:val("ae-why").trim()};
+  if(!a.guard)return toast("اختر الحارس","bad");if(!a.date)return toast("اختر التاريخ","bad");
+  if(a.status==="حاضر"&&!a.inAt)return toast("اكتب وقت الحضور","bad");
+  if(a.status!=="حاضر"){a.inAt="";a.outAt=""}
+  if(!a.reason){toast("اكتب سبب التعديل","bad");$("#ae-why")?.focus();return}
+  if(!NET.online)return toast("تعديل الحضور يحتاج اتصال بالإنترنت","bad");
+  if(btn)btn.disabled=true;
+  try{await gas("attSet",a);closeModal();toast("تم الحفظ ✓");ATT_SRV=null;ATT_T=0;
+    if(a.date<AT.from||a.date>AT.to){AT.from=AT.from&&AT.from<a.date?AT.from:a.date;AT.to=AT.to&&AT.to>a.date?AT.to:a.date;const f=$("#at-from"),t=$("#at-to");if(f)f.value=AT.from;if(t)t.value=AT.to}
+    await loadAttReport();if(S.view==="attend")renderAttend()}
+  catch(e){if(btn)btn.disabled=false;toast(String(e.message||"تعذّر الحفظ").replace(/^[A-Z]+:\s*/,""),"bad")}
 }
 async function attDel(btn){
   if(!S.isOwner)return;
@@ -1961,7 +2007,7 @@ async function siteHere(btn){
 document.addEventListener("input",e=>{const el=e.target.closest("[data-sf]");if(!el||!SETF)return;const k=el.dataset.sf.split(".");SETF[k[0]][+k[1]][k[2]]=el.value});
 async function saveSettings(){
   for(const s of SETF.shifts){if(!s.name.trim()||!s.start||!s.end){toast("أكمل بيانات كل وردية","bad");return}}
-  let guards=SETF.guards;const guardShift={};(SETF.guards||[]).forEach(g=>{const n=String((g&&g.name)||"").trim();if(n&&g.shift&&SETF.shifts.some(x=>x.id===g.shift))guardShift[n]=g.shift});
+  let guards=SETF.guards;const guardShift={};(SETF.guards||[]).forEach(g=>{const n=String((g&&g.name)||"").trim();if(n&&g.shift&&(g.shift==="*"||SETF.shifts.some(x=>x.id===g.shift)))guardShift[n]=g.shift});
   if(GAS){guards=SETF.guards.map(g=>({name:String(g.name||"").trim(),pin:String(g.pin||"").trim()})).filter(g=>g.name||g.pin);
     for(const g of guards){if(!g.name||!g.pin){toast("لكل حارس اسم ورقم سري","bad");return}if(!/^\d{4,12}$/.test(g.pin)){toast(`الرقم السري لـ ${g.name} يكون 4 أرقام أو أكثر`,"bad");return}}
     const seen={};for(const g of guards){if(seen[g.pin]){toast(`الرقم ${g.pin} مكرر`,"bad");return}seen[g.pin]=1}}
@@ -2017,6 +2063,10 @@ document.addEventListener("click",e=>{
   else if(a==="attXlsx"){if(S.isOwner)attXlsx()}
   else if(a==="attPdf"){if(S.isOwner)attPdf(el)}
   else if(a==="attDel")attDel(el);
+  else if(a==="attEdit"){if(S.isOwner)attEditOpen(el.dataset.g,el.dataset.d,el.dataset.s)}
+  else if(a==="attAdd"){if(S.isOwner)attEditOpen("",ymd(new Date()),"")}
+  else if(a==="aeSave")attEditSave(el);
+  else if(a==="aeCancel")closeModal();
   else if(a==="phView")openPhotos(el.dataset.ids.split(",").filter(Boolean),el.dataset.t);
   else if(a==="phClose"){const o=document.getElementById("phov");if(o){o.hidden=true;o.innerHTML=""}}
   else if(a==="phDel"){const pa=PR.active;if(pa&&canEditData()){pa.photos=(pa.photos||[]).filter(p=>p.id!==el.dataset.id);renderPhotoBox();schedulePatrolSave(200)}}
