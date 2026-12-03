@@ -365,12 +365,12 @@ footer.ft{border-top:1px solid var(--line);padding-block:14px;font-size:.78rem;c
   </header>
   <div class="wrap" id="banner"></div>
   <main class="wrap" id="view"></main>
-  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.5</b> · يعمل بدون إنترنت</div></div></footer>
+  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.6</b> · يعمل بدون إنترنت</div></div></footer>
 </div>
 <div id="modal" hidden dir="rtl"></div>
 <div id="login" hidden dir="rtl"><div class="lbox"><div class="logo"><img id="loginlogo" alt="مناف"></div><div><h2>السجلات الأمنية الرقمية</h2><div class="en">Manaf · Security Department</div></div>
 <form id="loginform" autocomplete="off"><label for="pin" style="font-weight:600">الرقم السري <span class="en">PIN</span></label><input id="pin" type="password" inputmode="numeric" maxlength="12"><button class="btn primary big block" type="submit">دخول</button><div id="loginerr" class="err"></div></form>
-<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.5</b> · يعمل بدون إنترنت</div></div></div>
+<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.6</b> · يعمل بدون إنترنت</div></div></div>
 <div id="toast" aria-live="polite"></div>
 
 <script>
@@ -1231,8 +1231,18 @@ async function loadAttReport(){
   try{ATT_REP=await gas("attList",AT.from,AT.to)}catch(e){if(el)el.innerHTML=`<div class="empty">${NET.online?esc(e.message||"تعذّر التحميل"):"التقرير يحتاج اتصال بالإنترنت"}</div>`;return}
   const r=$("#att-rep");if(r)r.innerHTML=attReportHtml();
 }
+/* a check-out saved without a shift (no check-in that day) joins the check-in before it, else the guard's own shift that was running */
+function attResolved(L){
+  const R=(L||[]).slice().sort((a,b)=>a.at<b.at?-1:1);const mn=x=>toMin(x);
+  return R.map(x=>{if(x.shift||x.type!=="out")return x;const t=new Date(x.at).getTime();
+    const i=R.filter(y=>y.type==="in"&&y.guard===x.guard&&new Date(y.at).getTime()<=t&&t-new Date(y.at).getTime()<16*3600000).pop();
+    if(i)return Object.assign({},x,{date:i.date,shift:i.shift});
+    const own=gShiftOf(x.guard);const list=own?[own]:shiftsL();let best=null;
+    for(const off of [-1,0,1]){const d=new Date(t);d.setDate(d.getDate()+off);const day=ymd(d);for(const s of list){const st=shiftStartDate(day,s).getTime();const dur=((mn(s.end)-mn(s.start))%1440+1440)%1440||1440;if(st<=t+3600000&&t<=st+(dur+360)*60000&&(!best||st>best.st))best={day,s,st}}}
+    return best?Object.assign({},x,{date:best.day,shift:best.s.name}):x});
+}
 function attGroups(){
-  const R=(ATT_REP||[]).slice().sort((a,b)=>a.at<b.at?-1:1);const days={};
+  const R=attResolved(ATT_REP);const days={};
   R.forEach(x=>{const k=x.date+"|"+x.guard+"|"+(x.shift||"");(days[k]=days[k]||{date:x.date,guard:x.guard,shift:x.shift,ins:[],outs:[],offs:[]})[x.type==="in"?"ins":x.type==="out"?"outs":"offs"].push(x)});
   const so=n=>{const i=shiftsL().findIndex(s=>s.name===n);return i<0?99:i};
   return Object.values(days).sort((a,b)=>a.date!==b.date?(a.date<b.date?1:-1):so(a.shift)!==so(b.shift)?so(a.shift)-so(b.shift):(a.guard<b.guard?-1:1));
@@ -1264,7 +1274,7 @@ const WD=["الأحد","الإثنين","الثلاثاء","الأربعاء","�
 /* one row per guard, one cell per day: the data behind the HR sheet (PDF and Excel) */
 function attHrData(){
   const days=[];for(let d=new Date(AT.from+"T12:00:00");ymd(d)<=AT.to;d.setDate(d.getDate()+1))days.push(ymd(d));
-  const R=(ATT_REP||[]).slice().sort((a,b)=>a.at<b.at?-1:1);const GS=S.settings.guardShift||{};
+  const R=attResolved(ATT_REP);const GS=S.settings.guardShift||{};
   const so=n=>{const i=shiftsL().findIndex(s=>s.id===GS[n]);return i<0?99:i};
   const names=[...new Set([...(S.settings.guards||[]),...R.map(x=>x.guard)])].filter(n=>(S.settings.guards||[]).includes(n)||R.some(x=>x.guard===n));
   names.sort((a,b)=>so(a)-so(b));
@@ -1285,7 +1295,7 @@ async function attXlsx(){
   const s0=H.guards.map(g=>({"الحارس":g.name,"الوردية":g.shift,"أيام الحضور":g.sum.present,"في الوقت":g.sum.ontime,"مرات التأخير":g.sum.late,"مجموع التأخير (دقيقة)":g.sum.lateMin,"غياب":g.sum.abs,"إجازة / راحة":g.sum.leave,"أيام بدون تسجيل":g.jk?"":g.sum.none,"بدون تسجيل انصراف":g.sum.noOut}));
   const s00=H.guards.map(g=>{const o={"الحارس":g.name,"الوردية":g.shift};H.days.forEach((d,k)=>{const c=g.cells[k];o[d.slice(8)+" "+WD[new Date(d+"T12:00:00").getDay()]]=c.k==="in"?c.t+(c.late?` (+${c.late})`:""):c.k==="off"?c.st:c.k==="none"?"—":""});return o});
   const s1=G.map(r=>{const i=r.ins[0],o=r.outs[r.outs.length-1];return{"التاريخ":r.date,"الحارس":r.guard,"الوردية":r.shift||"","الحالة":i?"حاضر":(r.offs[0]?r.offs[0].status:""),"وقت الحضور":i?tHM(i.at):"","التأخير (دقيقة)":i?(i.late||0):"","وقت الانصراف":o?tHM(o.at):"","المسافة عن الموقع (م)":i&&i.dist!==""?i.dist:"","عدد الصور":[...r.ins,...r.outs].filter(x=>!x.manual).length}});
-  const s2=(ATT_REP||[]).slice().sort((a,b)=>a.at<b.at?-1:1).map(x=>({"التاريخ":x.date,"الحارس":x.guard,"الوردية":x.shift||"","النوع":x.type==="in"?"حضور":x.type==="out"?"انصراف":x.status,"الوقت":x.type==="off"?"":tHM(x.at),"التأخير (دقيقة)":x.type==="in"?(x.late||0):"","المسافة (م)":x.dist,"دقة GPS (م)":x.acc,"ملاحظة":x.note||""}));
+  const s2=attResolved(ATT_REP).map(x=>({"التاريخ":x.date,"الحارس":x.guard,"الوردية":x.shift||"","النوع":x.type==="in"?"حضور":x.type==="out"?"انصراف":x.status,"الوقت":x.type==="off"?"":tHM(x.at),"التأخير (دقيقة)":x.type==="in"?(x.late||0):"","المسافة (م)":x.dist,"دقة GPS (م)":x.acc,"ملاحظة":x.note||""}));
   const wb=X.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
   X.utils.book_append_sheet(wb,X.utils.json_to_sheet(s0),"ملخص الحراس");X.utils.book_append_sheet(wb,X.utils.json_to_sheet(s00),"الكشف اليومي");
   X.utils.book_append_sheet(wb,X.utils.json_to_sheet(s1),"ملخص الحضور");X.utils.book_append_sheet(wb,X.utils.json_to_sheet(s2),"كل التسجيلات");
@@ -1333,7 +1343,7 @@ async function attPdf(btn){
 function attEditOpen(g,d,sName){
   if(!GAS)return;const names=[...new Set([...(S.settings.guards||[]),...(ATT_REP||[]).map(x=>x.guard)])];
   const sh=shiftsL().find(x=>x.name===sName)||gShiftOf(g)||shiftsL()[0];
-  const recs=(ATT_REP||[]).filter(x=>x.guard===g&&x.date===d&&x.shift===(sName||sh.name));
+  const recs=attResolved(ATT_REP).filter(x=>x.guard===g&&x.date===d&&x.shift===(sName||sh.name));
   const i=recs.find(x=>x.type==="in"),o=recs.filter(x=>x.type==="out").pop(),off=recs.find(x=>x.type==="off");
   const st=i?"حاضر":off?off.status:"حاضر";
   const opt=(v,t,sel)=>`<option value="${esc(v)}" ${sel?"selected":""}>${esc(t)}</option>`;
