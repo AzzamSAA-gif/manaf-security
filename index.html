@@ -365,12 +365,12 @@ footer.ft{border-top:1px solid var(--line);padding-block:14px;font-size:.78rem;c
   </header>
   <div class="wrap" id="banner"></div>
   <main class="wrap" id="view"></main>
-  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.8</b> · يعمل بدون إنترنت</div></div></footer>
+  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.9</b> · يعمل بدون إنترنت</div></div></footer>
 </div>
 <div id="modal" hidden dir="rtl"></div>
 <div id="login" hidden dir="rtl"><div class="lbox"><div class="logo"><img id="loginlogo" alt="مناف"></div><div><h2>السجلات الأمنية الرقمية</h2><div class="en">Manaf · Security Department</div></div>
 <form id="loginform" autocomplete="off"><label for="pin" style="font-weight:600">الرقم السري <span class="en">PIN</span></label><input id="pin" type="password" inputmode="numeric" maxlength="12"><button class="btn primary big block" type="submit">دخول</button><div id="loginerr" class="err"></div></form>
-<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.8</b> · يعمل بدون إنترنت</div></div></div>
+<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.9</b> · يعمل بدون إنترنت</div></div></div>
 <div id="toast" aria-live="polite"></div>
 
 <script>
@@ -1167,6 +1167,7 @@ function attState(x){if(GAS&&STORE.hasPending("att/"+x.id))return`<span class="c
 const gShiftOf=n=>shiftById((S.settings.guardShift||{})[n]||"")||null;
 const isJoker=n=>(S.settings.guardShift||{})[n]==="*";
 const ATT_OFF=["غياب","إجازة","إجازة مرضية","راحة"];
+const jkNote=n=>{n=String(n||"");if(!/جوكر|تغطية/.test(n))return"";const m=n.match(/بدل ([^—·]+)/);return"جوكر"+(m?" بدل "+m[1].trim():"")};
 const offChip=st=>`<span class="chip ${st==="غياب"?"bad":"na"}">${esc(st)}</span>`;
 const attGrace=()=>{const g=S.settings.site&&S.settings.site.grace;return isFinite(+g)?+g:15};
 /* the shift whose check-in window is open now: started already, or starting within 90 minutes */
@@ -1184,12 +1185,12 @@ function attShiftCard(){
     else if(x){let late=+x.late||0;if(x.local){const m=Math.round((new Date(x.at).getTime()-st)/60000);late=m>grace?m:0}
       chip=late>0?`<span class="chip bad">متأخر ${late} د · <span class="mono">${tHM(x.at)}</span></span>`:`<span class="chip ok">✓ حضر <span class="mono">${tHM(x.at)}</span></span>`}
     else chip=now>st+grace*60000?`<span class="chip bad">✗ لم يسجّل</span>`:`<span class="chip warn">⏳ لم يسجّل بعد</span>`;
-    return `<div class="attrow"><b>${esc(n)}</b>${c?`<span class="chip na">${isJoker(n)?"جوكر":"تغطية"}</span>`:""}${n===AUTH.name?`<span class="chip brand">أنت</span>`:""}<span style="flex:1"></span>${chip}</div>`};
+    return `<div class="attrow"><b>${esc(n)}</b>${c?`<span class="chip brand">${esc((x&&jkNote(x.note))||"جوكر")}</span>`:""}${n===AUTH.name?`<span class="chip brand">أنت</span>`:""}<span style="flex:1"></span>${chip}</div>`};
   return `<div class="card"><div class="cardhead"><div><h3>${now>=st?"الوردية الحالية":"الوردية القادمة"}: ${esc(w.shift.name)}</h3><div class="en">${esc(dGs(w.date))} · <span class="mono">⁦${esc(w.shift.start)} – ${esc(w.shift.end)}⁩</span> · المطلوب منهم تسجيل الحضور</div></div><button class="btn ghost" data-act="attRefresh">تحديث</button></div>
     ${exp.length?exp.map(n=>row(n,false)).join(""):`<div class="empty">${S.isOwner?`ما فيه حراس محددين لهذي الوردية — حدد وردية كل حارس من <a href="#settings">الإعدادات</a>.`:"ما فيه حراس محددين لهذي الوردية."}</div>`}${cover.map(n=>row(n,true)).join("")}</div>`;
 }
-let ATT_T=0,JK={s:"",f:""};
-document.addEventListener("change",e=>{const t=e.target;if(!t)return;if(t.id==="att-jk-s"){JK.s=t.value;JK.f="";if(S.view==="attend")renderAttend()}if(t.id==="att-jk-f")JK.f=t.value});
+let ATT_T=0,JK={s:"",f:"",on:false};const jkOn=()=>isJoker(AUTH.name)||JK.on;
+document.addEventListener("change",e=>{const t=e.target;if(!t)return;if(t.id==="att-jk-s"){JK.s=t.value;JK.f="";if(S.view==="attend")renderAttend()}if(t.id==="att-jk-f")JK.f=t.value;if(t.id==="att-jk-on"){JK.on=t.checked;if(S.view==="attend")renderAttend()}});
 function jkBox(){
   const w=attWindowShift();if(!JK.s||!shiftById(JK.s))JK.s=w?w.shift.id:(shiftsL()[0]||{}).id;
   const GS=S.settings.guardShift||{};const reg=(S.settings.guards||[]).filter(n=>GS[n]===JK.s);
@@ -1203,8 +1204,9 @@ function renderAttend(){
     <div class="pagetitle"><div><h2>الحضور والانصراف</h2><div class="en">Guard attendance — on site only · GPS + gate photo</div></div></div>
     ${site?"":`<div class="banner warn">📍 <div><b>موقع المصنع لم يُحدد بعد</b> — ${S.isOwner?`حدده من <a href="#settings">الإعدادات</a> وأنت في المصنع.`:"راجع مسؤول السلامة."}</div></div>`}
     ${S.isOwner?"":`<div class="card" style="border-color:var(--brand)">
-      <div class="cardhead"><div><h3>${esc(AUTH.name||"")}</h3><div class="en">${isJoker(AUTH.name)?`<b>جوكر</b>${inNow?"":" — اختر الوردية اللي بتغطيها قبل تسجيل الحضور"} · `:""}${my?`ورديتك: <b>${esc(my.name)}</b> <span class="mono">⁦${esc(my.start)} – ${esc(my.end)}⁩</span> · `:""}${last?`آخر تسجيل: ${last.type==="in"?"حضور":"انصراف"} — ${esc(dGs(last.at.slice(0,10)))} <span class="mono">${tHM(last.at)}</span>`:"ما سجّلت حضور على هذا الجوال بعد"}</div></div>${last?attState(last):""}</div>
-      ${isJoker(AUTH.name)&&!inNow?jkBox():""}<div class="row" style="gap:10px">
+      <div class="cardhead"><div><h3>${esc(AUTH.name||"")}</h3><div class="en">${jkOn()?`<b>جوكر</b>${inNow?"":" — اختر الوردية اللي بتغطيها قبل تسجيل الحضور"} · `:""}${my?`ورديتك: <b>${esc(my.name)}</b> <span class="mono">⁦${esc(my.start)} – ${esc(my.end)}⁩</span> · `:""}${last?`آخر تسجيل: ${last.type==="in"?"حضور":"انصراف"} — ${esc(dGs(last.at.slice(0,10)))} <span class="mono">${tHM(last.at)}</span>`:"ما سجّلت حضور على هذا الجوال بعد"}</div></div>${last?attState(last):""}</div>
+      ${!inNow&&!isJoker(AUTH.name)?`<label class="chk" style="display:flex;gap:8px;align-items:center;margin-bottom:10px;font-weight:600"><input type="checkbox" id="att-jk-on" ${JK.on?"checked":""}> 🔁 بغطّي وردية غير ورديتي (جوكر)</label>`:""}
+      ${jkOn()&&!inNow?jkBox():""}<div class="row" style="gap:10px">
         <label class="btn ${inNow?"":"primary"} big attcam phcam" style="flex:1">✅ تسجيل حضور<input type="file" accept="image/*" capture="environment" id="att-in" ${dis()} ${site?"":"disabled"}></label>
         <label class="btn ${inNow?"primary":""} big attcam phcam" style="flex:1">🚪 تسجيل انصراف<input type="file" accept="image/*" capture="environment" id="att-out" ${dis()} ${site?"":"disabled"}></label></div>
       <div id="att-msg" class="muted" style="margin-top:10px;font-size:.88rem">${ATT_BUSY?"جارٍ التسجيل…":ATT_MSG||"تفتح الكاميرا: صوّر البوابة، والبرنامج يتأكد إنك داخل الموقع ويختم الصورة باسمك والوقت والموقع."}</div></div>`}
@@ -1266,7 +1268,7 @@ function attReportHtml(){
   ${rows.length?`<div class="rounds"><table class="tbl"><thead><tr><th>التاريخ</th><th>الحارس</th><th>الوردية</th><th>الحضور</th><th>التأخير</th><th>الانصراف</th><th>المسافة</th><th>صور</th>${ed?"<th></th>":""}</tr></thead><tbody>
   ${rows.map(r=>{const i=r.ins[0],o=r.outs[r.outs.length-1],off=!i&&r.offs[0];const all=[...r.ins,...r.outs,...r.offs];const ids=all.map(x=>x.id),pids=all.filter(x=>x.photo&&!x.manual).map(x=>x.id);
     const man=all.some(x=>x.manual||/تعديل المسؤول/.test(x.note||""));const cov=i&&/تغطية|جوكر/.test(i.note||"");
-    return `<tr><td>${esc(dGs(r.date))}</td><td><b>${esc(r.guard)}</b>${cov?` <span class="chip na">${isJoker(r.guard)?"جوكر":"تغطية"}</span>`:""}${man?` <span class="chip na" title="${esc(all.map(x=>x.note).filter(Boolean).join(" · "))}">يدوي</span>`:""}</td><td>${esc(r.shift||"—")}</td>${off?`<td colspan="3">${offChip(off.status)}</td>`:`<td class="mono">${i?tHM(i.at):"—"}</td><td>${i?(i.late>0?`<span class="chip bad">${i.late} د</span>`:`<span class="chip ok">في الوقت</span>`):"—"}</td><td class="mono">${o?tHM(o.at):`<span class="muted">—</span>`}</td>`}<td class="mono">${i&&i.dist!==""&&i.dist!=null?i.dist+" م":""}</td><td>${pids.length?`<button type="button" class="phlink" data-act="phView" data-ids="${esc(pids.join(","))}" data-t="${esc(r.guard+" · "+dGs(r.date))}">📷 ${pids.length}</button>`:`<span class="muted">—</span>`}</td>${ed?`<td style="white-space:nowrap"><button type="button" class="btn ghost" data-act="attEdit" data-g="${esc(r.guard)}" data-d="${esc(r.date)}" data-s="${esc(r.shift||"")}">تعديل</button><button type="button" class="btn ghost" data-act="attDel" data-ids="${esc(ids.join(","))}" data-n="${esc(r.guard)}">حذف</button></td>`:""}</tr>`}).join("")}
+    return `<tr><td>${esc(dGs(r.date))}</td><td><b>${esc(r.guard)}</b>${cov?` <span class="chip brand">${esc(jkNote(i.note)||"جوكر")}</span>`:""}${man?` <span class="chip na" title="${esc(all.map(x=>x.note).filter(Boolean).join(" · "))}">يدوي</span>`:""}</td><td>${esc(r.shift||"—")}</td>${off?`<td colspan="3">${offChip(off.status)}</td>`:`<td class="mono">${i?tHM(i.at):"—"}</td><td>${i?(i.late>0?`<span class="chip bad">${i.late} د</span>`:`<span class="chip ok">في الوقت</span>`):"—"}</td><td class="mono">${o?tHM(o.at):`<span class="muted">—</span>`}</td>`}<td class="mono">${i&&i.dist!==""&&i.dist!=null?i.dist+" م":""}</td><td>${pids.length?`<button type="button" class="phlink" data-act="phView" data-ids="${esc(pids.join(","))}" data-t="${esc(r.guard+" · "+dGs(r.date))}">📷 ${pids.length}</button>`:`<span class="muted">—</span>`}</td>${ed?`<td style="white-space:nowrap"><button type="button" class="btn ghost" data-act="attEdit" data-g="${esc(r.guard)}" data-d="${esc(r.date)}" data-s="${esc(r.shift||"")}">تعديل</button><button type="button" class="btn ghost" data-act="attDel" data-ids="${esc(ids.join(","))}" data-n="${esc(r.guard)}">حذف</button></td>`:""}</tr>`}).join("")}
   </tbody></table></div>`:`<div class="empty">لا يوجد تسجيل حضور في هذه الفترة</div>`}`;
 }
 const attFile=ext=>`Guard-Attendance_${AT.from}${AT.to!==AT.from?"_to_"+AT.to:""}.${ext}`;
@@ -1362,6 +1364,7 @@ function attEditOpen(g,d,sName){
       <div class="field"><label class="req">الحارس</label><select id="ae-g" ${g?"disabled":""}>${g?"":opt("","— اختر —",1)}${names.map(n=>opt(n,n+(isJoker(n)?" (جوكر)":""),n===g)).join("")}</select></div>
       <div class="field"><label class="req">التاريخ (يوم بداية الوردية)</label><input type="date" id="ae-d" value="${esc(d)}" ${g?"disabled":""}></div>
       <div class="field"><label class="req">الوردية</label><select id="ae-s" ${g?"disabled":""}>${shiftsL().map(x=>opt(x.id,x.name+" "+x.start+"–"+x.end,x.id===sh.id)).join("")}</select></div>
+      <div class="field ae-t"><label>بدل مين <span class="en">لو يغطي وردية غيره (جوكر)</span></label><select id="ae-for"><option value="">—</option>${(S.settings.guards||[]).filter(n=>n!==g).map(n=>opt(n,n,i&&new RegExp("بدل "+n).test(i.note||""))).join("")}</select></div>
       <div class="field"><label class="req">الحالة</label><select id="ae-st">${["حاضر",...ATT_OFF].map(x=>opt(x,x,x===st)).join("")}</select></div>
       <div class="field ae-t"><label class="req">وقت الحضور</label><input type="time" id="ae-in" value="${i?tHM(i.at):esc(sh.start)}"></div>
       <div class="field ae-t"><label>وقت الانصراف (اختياري)</label><input type="time" id="ae-out" value="${o?tHM(o.at):""}"></div>
@@ -1373,10 +1376,10 @@ function attEditOpen(g,d,sName){
 function attEditToggle(){const on=val("ae-st")==="حاضر";document.querySelectorAll(".ae-t").forEach(x=>x.style.display=on?"":"none")}
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="ae-st")attEditToggle();if(e.target&&e.target.id==="ae-g"){const s=gShiftOf(e.target.value);if(s&&$("#ae-s")){$("#ae-s").value=s.id;const t=$("#ae-in");if(t&&!t.dataset.touched)t.value=s.start}}if(e.target&&e.target.id==="ae-in")e.target.dataset.touched=1});
 async function attEditSave(btn){
-  const a={guard:val("ae-g"),date:val("ae-d"),shift:val("ae-s"),status:val("ae-st"),inAt:val("ae-in"),outAt:val("ae-out"),reason:val("ae-why").trim()};
+  const a={guard:val("ae-g"),date:val("ae-d"),shift:val("ae-s"),status:val("ae-st"),inAt:val("ae-in"),outAt:val("ae-out"),forG:val("ae-for"),reason:val("ae-why").trim()};
   if(!a.guard)return toast("اختر الحارس","bad");if(!a.date)return toast("اختر التاريخ","bad");
   if(a.status==="حاضر"&&!a.inAt)return toast("اكتب وقت الحضور","bad");
-  if(a.status!=="حاضر"){a.inAt="";a.outAt=""}
+  if(a.status!=="حاضر"){a.inAt="";a.outAt="";a.forG=""}
   if(!a.reason){toast("اكتب سبب التعديل","bad");$("#ae-why")?.focus();return}
   if(!NET.online)return toast("تعديل الحضور يحتاج اتصال بالإنترنت","bad");
   if(btn)btn.disabled=true;
@@ -1404,13 +1407,13 @@ async function attendShot(input,type){
     if(pos.acc>150){msg(`<b style="color:var(--bad)">دقة الموقع ضعيفة (±${pos.acc} م)</b> — اطلع لمكان مكشوف وحاول مرة ثانية.`);return}
     if(dist>site.radius){msg(`<b style="color:var(--bad)">أنت خارج الموقع</b> — تبعد <b>${dist} م</b> عن المصنع والمسموح ${site.radius} م. ما انسجل شي.`);toast("أنت خارج نطاق الموقع","bad");return}
     msg("جارٍ تجهيز الصورة…");const at=new Date();const p2=n=>String(n).padStart(2,"0");
-    const jk=type==="in"&&isJoker(AUTH.name)?{shift:JK.s||"",forG:JK.f||""}:null;const jkS=jk&&shiftById(jk.shift);
+    const jk=type==="in"&&jkOn()?{shift:JK.s||"",forG:JK.f||"",cover:true}:null;const jkS=jk&&shiftById(jk.shift);
     const {full,thumb}=await makePhoto(f,[`${type==="in"?"حضور":"انصراف"} — ${AUTH.name||""}${jkS?` — جوكر: ${jkS.name}${jk.forG?" بدل "+jk.forG:""}`:""}`,`${dG(ymd(at))} — ${p2(at.getHours())}:${p2(at.getMinutes())}:${p2(at.getSeconds())}`,`GPS  ${pos.lat.toFixed(6)}, ${pos.lng.toFixed(6)}  ±${pos.acc}m`,`داخل الموقع — ${dist} م عن نقطة المصنع`,"شركة مناف للصناعات الغذائية — إدارة الأمن والسلامة"]);
     const id="at"+rid();await IDB.set("at:"+id,{thumb,full});PHC[id]=thumb;
     const rec={id,type,at:at.toISOString(),guard:AUTH.name,dist,acc:pos.acc};if(jk)rec.jkShift=jk.shift;
     const L=(lsGet("att-mine")||[]);L.unshift(rec);lsSet("att-mine",L.slice(0,40));
     await STORE.write("att/"+id,"attend",Object.assign({type,at:rec.at,lat:pos.lat,lng:pos.lng,acc:pos.acc,full,thumb},jk||{}));
-    ATT_MSG=`<b style="color:var(--ok)">${type==="in"?"تم تسجيل الحضور":"تم تسجيل الانصراف"} ✓</b> — ${dist} م عن نقطة المصنع.`;toast(type==="in"?"تم تسجيل الحضور ✓":"تم تسجيل الانصراف ✓");ATT_REP=null;ATT_SRV=ATT_SRV&&ATT_SRV.concat([{id}]);
+    ATT_MSG=`<b style="color:var(--ok)">${type==="in"?"تم تسجيل الحضور":"تم تسجيل الانصراف"} ✓</b> — ${dist} م عن نقطة المصنع.`;toast(type==="in"?"تم تسجيل الحضور ✓":"تم تسجيل الانصراف ✓");ATT_REP=null;ATT_SRV=ATT_SRV&&ATT_SRV.concat([{id}]);if(jk){JK.on=false;JK.f=""}
   }catch(e){msg(`<b style="color:var(--bad)">تعذّر التسجيل</b> — حاول مرة ثانية.`)}
   finally{ATT_BUSY=false;if(S.view==="attend")renderAttend()}
 }
