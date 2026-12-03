@@ -1327,7 +1327,7 @@ function attHrHtml(H){
     <div style="margin-top:12px;font-size:11px;color:#666">كل تسجيل حضور موثّق بصورة للبوابة مختومة بالوقت وموقع GPS، ويُتحقق من التواجد داخل نطاق المصنع على الخادم. التأخير يُحسب من بداية وردية الحارس بعد سماح ${attGrace()} دقيقة. · تاريخ الإصدار: ${esc(dG(ymd(new Date())))} ${tHM(new Date().toISOString())}</div>`;
   return head+sum+mat+sig;
 }
-const HR_SIGNER={name:"م. عزام سعيد اللهيبي",title:"مدير إدارة الأمن والسلامة"};let HR_SIG=null;
+const HR_SIGNER={name:"م. عزام سعيد اللهيبي",title:"مدير قسم السلامة والأمن"};let HR_SIG=null;
 async function attPdf(btn){
   if(!ATT_REP){toast("حمّل التقرير أولاً","bad");return}
   const H=attHrData();if(H.days.length>31){toast("اختر فترة شهر واحد كحد أقصى للكشف","bad");return}
