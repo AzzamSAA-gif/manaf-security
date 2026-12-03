@@ -365,12 +365,12 @@ footer.ft{border-top:1px solid var(--line);padding-block:14px;font-size:.78rem;c
   </header>
   <div class="wrap" id="banner"></div>
   <main class="wrap" id="view"></main>
-  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.7</b> · يعمل بدون إنترنت</div></div></footer>
+  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.8</b> · يعمل بدون إنترنت</div></div></footer>
 </div>
 <div id="modal" hidden dir="rtl"></div>
 <div id="login" hidden dir="rtl"><div class="lbox"><div class="logo"><img id="loginlogo" alt="مناف"></div><div><h2>السجلات الأمنية الرقمية</h2><div class="en">Manaf · Security Department</div></div>
 <form id="loginform" autocomplete="off"><label for="pin" style="font-weight:600">الرقم السري <span class="en">PIN</span></label><input id="pin" type="password" inputmode="numeric" maxlength="12"><button class="btn primary big block" type="submit">دخول</button><div id="loginerr" class="err"></div></form>
-<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.7</b> · يعمل بدون إنترنت</div></div></div>
+<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.8</b> · يعمل بدون إنترنت</div></div></div>
 <div id="toast" aria-live="polite"></div>
 
 <script>
@@ -1304,28 +1304,36 @@ async function attXlsx(){
 const loadJs=(src,ok)=>new Promise((res,rej)=>{if(ok())return res();const s=document.createElement("script");s.src=src;s.onload=()=>res();s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)});
 function attHrHtml(H){
   const B="border:1px solid #9aa59a;",td=B+"padding:6px 8px;font-size:14px;text-align:center";
-  const nd=H.days.length,cw=nd>16?Math.floor(1050/nd):60,cf=nd>24?11:13;
+  const nd=H.days.length,cw=nd>16?Math.floor(1050/nd):Math.min(90,Math.floor(1050/nd)),cf=nd>24?11:13;
   const tot=H.guards.reduce((a,g)=>{a.p+=g.sum.present;a.l+=g.sum.late;a.m+=g.sum.lateMin;return a},{p:0,l:0,m:0});
-  const head=`<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1f3a12;padding-bottom:10px;margin-bottom:12px"><div><div style="font-size:24px;font-weight:700">كشف حضور أفراد الأمن</div><div style="font-size:13px;color:#444">Security Guards Attendance Sheet — for Human Resources</div></div><div style="text-align:left;font-size:14px;color:#333"><b>شركة مناف للصناعات الغذائية</b><br>إدارة الأمن والسلامة</div></div>
+  const hc=B+"padding:6px 10px;font-size:13px;text-align:center";
+  const head=`<table style="width:100%;border-collapse:collapse;margin-bottom:12px"><tr><td rowspan="2" style="${B}width:190px;text-align:center;padding:8px"><img src="${LOGO}" alt="Manaf" style="max-height:62px;max-width:170px"></td><td colspan="3" style="${B}text-align:center;padding:8px"><div style="font-size:23px;font-weight:700">كشف حضور وانصراف أفراد الأمن</div><div style="font-size:13px;color:#444">Security Guards Attendance Sheet</div></td></tr>
+    <tr><td style="${hc}"><span style="color:#666">الشركة</span><br><b>شركة مناف للصناعات الغذائية</b></td><td style="${hc}"><span style="color:#666">من</span><br><b>إدارة الأمن والسلامة</b></td><td style="${hc}"><span style="color:#666">إلى</span><br><b>إدارة الموارد البشرية</b></td></tr></table>
     <div style="font-size:15px;margin-bottom:12px">الفترة: <b>${esc(dG(AT.from))}</b>${AT.to!==AT.from?` إلى <b>${esc(dG(AT.to))}</b>`:""} · عدد الأيام: <b>${nd}</b> · عدد الحراس: <b>${H.guards.length}</b> · أيام الحضور: <b>${tot.p}</b> · حالات التأخير: <b>${tot.l}</b> (${tot.m} دقيقة)</div>`;
   const sum=`<table style="width:100%;border-collapse:collapse;margin-bottom:14px"><thead><tr style="background:#e3ead9">${["م","الحارس","الوردية","أيام الحضور","في الوقت","مرات التأخير","مجموع التأخير","غياب","إجازة / راحة","أيام بدون تسجيل","بدون تسجيل انصراف"].map(h=>`<th style="${td};font-weight:700">${h}</th>`).join("")}</tr></thead><tbody>
     ${H.guards.map((g,k)=>`<tr><td style="${td}">${k+1}</td><td style="${td};font-weight:700;text-align:right">${esc(g.name)}</td><td style="${td}">${esc(g.shift)}</td><td style="${td};font-weight:700">${g.sum.present}</td><td style="${td}">${g.sum.ontime}</td><td style="${td};${g.sum.late?"color:#b3261e;font-weight:700":""}">${g.sum.late}</td><td style="${td};${g.sum.lateMin?"color:#b3261e":""}">${g.sum.lateMin?g.sum.lateMin+" دقيقة":"—"}</td><td style="${td};${g.sum.abs?"color:#b3261e;font-weight:700":""}">${g.sum.abs}</td><td style="${td}">${g.sum.leave}</td><td style="${td}">${g.jk?"—":g.sum.none}</td><td style="${td}">${g.sum.noOut}</td></tr>`).join("")}</tbody></table>`;
   const ctd=B+`padding:3px 1px;font-size:${cf}px;text-align:center;width:${cw}px;line-height:1.25`;
-  const mat=`<div style="font-size:15px;font-weight:700;margin:4px 0 6px">التفصيل اليومي — وقت الحضور لكل يوم</div><table style="width:100%;border-collapse:collapse;table-layout:fixed"><thead><tr style="background:#e3ead9"><th style="${B}padding:4px;font-size:13px;width:150px">الحارس</th>${H.days.map(d=>{const w=new Date(d+"T12:00:00").getDay();return`<th style="${ctd};font-weight:700;${w===5?"background:#d3dcc6":""}">${+d.slice(8)}<br><span style="font-weight:400;font-size:${cf-2}px">${WD[w].replace("ال","").slice(0,nd>16?2:5)}</span></th>`}).join("")}</tr></thead><tbody>
+  const mat=`<div style="font-size:15px;font-weight:700;margin:4px 0 6px">التفصيل اليومي — وقت الحضور لكل يوم</div><table style="width:${nd>10?"100%":(190+nd*cw)+"px"};border-collapse:collapse;table-layout:fixed"><thead><tr style="background:#e3ead9"><th style="${B}padding:4px;font-size:13px;width:190px">الحارس</th>${H.days.map(d=>{const w=new Date(d+"T12:00:00").getDay();return`<th style="${ctd};font-weight:700;${w===5?"background:#d3dcc6":""}">${+d.slice(8)}<br><span style="font-weight:400;font-size:${cf-2}px">${WD[w].replace("ال","").slice(0,nd>16?2:5)}</span></th>`}).join("")}</tr></thead><tbody>
     ${H.guards.map(g=>`<tr><td style="${B}padding:4px 6px;font-size:13px;font-weight:700;text-align:right">${esc(g.name)}<div style="font-weight:400;font-size:11px;color:#555">${esc(g.shift)}</div></td>${g.cells.map((c,k)=>{const fri=new Date(H.days[k]+"T12:00:00").getDay()===5;
       if(c.k==="in")return`<td style="${ctd};${c.late?"background:#fde3e0;color:#b3261e;font-weight:700":"background:#e6f2df"}">${c.t}${c.late?`<br>+${c.late}`:""}${c.out?"":"<sup>•</sup>"}${c.cover?"<sup>ت</sup>":""}${c.man?"<sup>*</sup>":""}</td>`;
       if(c.k==="off"){const L={"غياب":"غ","إجازة":"إج","إجازة مرضية":"م","راحة":"ر"};return`<td style="${ctd};font-weight:700;${c.st==="غياب"?"background:#f9d3ce;color:#8c1d18":"background:#e8eaf4;color:#333"}">${L[c.st]||esc(c.st)}</td>`}
       if(c.k==="none")return`<td style="${ctd};color:#888;${fri?"background:#eef1ea":""}">—</td>`;return`<td style="${ctd};${fri?"background:#eef1ea":""}"></td>`}).join("")}</tr>`).join("")}</tbody></table>
     <div style="font-size:12px;color:#444;margin-top:6px;display:flex;gap:18px;flex-wrap:wrap"><span><span style="background:#e6f2df;padding:0 6px">07:55</span> حضر في الوقت</span><span><span style="background:#fde3e0;color:#b3261e;font-weight:700;padding:0 6px">08:40 +40</span> متأخر (بالدقائق)</span><span><b style="color:#8c1d18">غ</b> غياب</span><span><b>إج</b> إجازة · <b>م</b> مرضية · <b>ر</b> راحة</span><span>— لا يوجد تسجيل</span><span>* أدخله أو عدّله المسؤول</span><span>• لم يسجّل انصراف</span><span>ت تغطية وردية غيره</span><span>العمود المظلل: الجمعة</span></div>`;
-  const sig=`<div style="display:flex;gap:30px;margin-top:26px;font-size:14px">${["أعدّه: مسؤول الأمن والسلامة","اعتماد: مدير المصنع","استلمه: الموارد البشرية"].map(t=>`<div style="flex:1;border-top:1px solid #333;padding-top:6px"><b>${t}</b><div style="margin-top:6px;color:#555">الاسم: ................................</div><div style="margin-top:6px;color:#555">التوقيع: .............................. التاريخ: ..............</div></div>`).join("")}</div>
+  const sig=`<div style="display:flex;justify-content:flex-start;margin-top:22px"><div style="width:420px;border:1px solid #9aa59a;padding:10px 14px;font-size:14px">
+    <div style="font-weight:700;margin-bottom:4px">أعدّه واعتمده</div>
+    <div>الاسم: <b>${esc(HR_SIGNER.name)}</b></div><div style="color:#444">${esc(HR_SIGNER.title)}</div>
+    <div style="display:flex;align-items:flex-end;gap:12px;margin-top:4px"><span>التوقيع:</span>${HR_SIG?`<img src="${HR_SIG}" alt="" style="height:70px;width:auto">`:`<span style="display:inline-block;width:220px;height:60px;border-bottom:1px dotted #555"></span>`}</div>
+    <div style="margin-top:4px">التاريخ: <b>${esc(dG(ymd(new Date())))}</b></div></div></div>
     <div style="margin-top:12px;font-size:11px;color:#666">كل تسجيل حضور موثّق بصورة للبوابة مختومة بالوقت وموقع GPS، ويُتحقق من التواجد داخل نطاق المصنع على الخادم. التأخير يُحسب من بداية وردية الحارس بعد سماح ${attGrace()} دقيقة. · تاريخ الإصدار: ${esc(dG(ymd(new Date())))} ${tHM(new Date().toISOString())}</div>`;
   return head+sum+mat+sig;
 }
+const HR_SIGNER={name:"م. عزام سعيد اللهيبي",title:"مدير إدارة الأمن والسلامة"};let HR_SIG=null;
 async function attPdf(btn){
   if(!ATT_REP){toast("حمّل التقرير أولاً","bad");return}
   const H=attHrData();if(H.days.length>31){toast("اختر فترة شهر واحد كحد أقصى للكشف","bad");return}
   if(!H.guards.length){toast("لا توجد بيانات للتصدير","bad");return}
   if(btn)btn.disabled=true;toast("جارٍ تجهيز الكشف…");
+  if(!HR_SIG&&GAS)try{const r=await gas("attSig");if(r&&r.src)HR_SIG=r.src}catch(e){}
   try{
     await loadJs("https:\/\/cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",()=>window.html2canvas);
     await loadJs("https:\/\/cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",()=>window.jspdf);
