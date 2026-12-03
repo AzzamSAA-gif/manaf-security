@@ -365,12 +365,12 @@ footer.ft{border-top:1px solid var(--line);padding-block:14px;font-size:.78rem;c
   </header>
   <div class="wrap" id="banner"></div>
   <main class="wrap" id="view"></main>
-  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.6</b> · يعمل بدون إنترنت</div></div></footer>
+  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.7</b> · يعمل بدون إنترنت</div></div></footer>
 </div>
 <div id="modal" hidden dir="rtl"></div>
 <div id="login" hidden dir="rtl"><div class="lbox"><div class="logo"><img id="loginlogo" alt="مناف"></div><div><h2>السجلات الأمنية الرقمية</h2><div class="en">Manaf · Security Department</div></div>
 <form id="loginform" autocomplete="off"><label for="pin" style="font-weight:600">الرقم السري <span class="en">PIN</span></label><input id="pin" type="password" inputmode="numeric" maxlength="12"><button class="btn primary big block" type="submit">دخول</button><div id="loginerr" class="err"></div></form>
-<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.6</b> · يعمل بدون إنترنت</div></div></div>
+<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.7</b> · يعمل بدون إنترنت</div></div></div>
 <div id="toast" aria-live="polite"></div>
 
 <script>
@@ -1943,15 +1943,19 @@ async function saveFile(filename,data){
 function downloadOne(){
   const {type,d,names}=DET;const f=FORMS[type];
   const html=`\x3c!doctype html>\x3chtml lang="ar" dir="rtl">\x3chead>\x3cmeta charset="utf-8">\x3ctitle>${f.title} ${d.date} ${esc(d.shiftName||"")}\x3c/title>\x3clink rel="stylesheet" href="https:\/\/fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">\x3cstyle>body{margin:0;padding:16px;background:#fff;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}:root{--f-mono:"IBM Plex Mono",monospace}@page{size:A4 ${type==="patrol"?"landscape":"portrait"};margin:10mm}${OF_CSS()} .of{min-width:0;padding:0}\x3c/style>\x3c/head>\x3cbody>${type==="handover"?officialHandover(d,names):officialPatrol(d,names)}\x3c/body>\x3c/html>`;
-  saveFile(`${f.code.replace("/","-")}_${d.date}_${(d.shiftName||d.shiftId||"").replace(/\s+/g,"-")}.html`,html);
+  saveFile(`${f.code.replace("/","-")}_${d.date}_${String(d.shiftId||"").replace(/[^A-Za-z0-9_-]/g,"")}.html`,html);
 }
 async function deleteRecord(){
   const {type,id}=DET;try{const ref=S.db.doc((type==="handover"?"handovers/":"patrols/")+id);await enqueue(ref.path,()=>ref.delete());toast("تم حذف السجل");closeModal()}catch(e){}
 }
 function loadXLSX(){return new Promise((res,rej)=>{if(window.XLSX)return res(window.XLSX);const s=document.createElement("script");s.src="https:\/\/cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.onload=()=>res(window.XLSX);s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)})}
-async function exportXlsx(){
-  let X;try{X=await loadXLSX()}catch(e){toast("تعذّر تحميل أداة Excel","bad");return}
-  const items=recItems(true);
+async function exportXlsx(btn){
+  if(!RD.loaded){toast("انتظر لين تكتمل السجلات ثم صدّر","bad");return}
+  let X;try{X=await loadXLSX()}catch(e){toast("تعذّر تحميل أداة Excel — تأكد من الإنترنت","bad");return}
+  if(btn)btn.disabled=true;
+  try{
+  /* the open tab decides what is exported; the period and shift filters apply, the issue filters do not */
+  const fl=RF.flag;RF.flag="all";let items;try{items=recItems(false,RF.type)}finally{RF.flag=fl}
   const hRows=items.filter(x=>x.type==="handover").map(x=>{const d=x.d;const r={"التاريخ":d.date,"الوردية المسلِّمة":d.shiftName,"الوردية المستلمة":d.nextShiftName,"الحالة":d.status==="accepted"?"مُستلَمة":"بانتظار الاستلام",
     "المسلِّم 1":d.outgoing?.[0]?.name||"","وقت المسلِّم 1":d.outgoing?.[0]?.time||"","المسلِّم 2":d.outgoing?.[1]?.name||"","المستلم 1":d.incoming?.[0]?.name||"","وقت المستلم 1":d.incoming?.[0]?.time||"","المستلم 2":d.incoming?.[1]?.name||""};
     for(const it of ITEMS){const v=d.items?.[it.k]||{};r[it.ar+" - الحالة"]=ST_LBL[v.status]||"";r[it.ar+" - متابعة"]=v.follow==="yes"?(d.followups?.[it.k]?.closed?"نعم (مغلقة)":"نعم"):v.follow==="no"?"لا":"";r[it.ar+" - ملاحظة"]=v.note||""}
@@ -1959,11 +1963,14 @@ async function exportXlsx(){
   const pRows=[];items.filter(x=>x.type==="patrol").forEach(x=>{const d=x.d;(d.rounds||[]).slice().sort((a,b)=>a.no-b.no).forEach(rd=>{const r={"التاريخ":d.date,"الوردية":d.shiftName,"حارس البوابة":d.gateGuard||"","حارس الجولة":d.patrolGuard||"","رقم الجولة":rd.no,"وقت البدء":rd.start,"وقت الانتهاء":rd.end||"جارية"};
     for(const a of AREAS){const v=rd.areas?.[a.k];r[a.ar]=v==="ok"?"✓":v==="issue"?"✗":v==="na"?"N/A":""}r["الملاحظة / الحالة"]=rd.observation||"";r["الإجراء المتخذ / التصعيد"]=rd.action||"";r["توقيع مختصر"]=rd.initials||"";r["عدد الصور"]=(rd.photos||[]).length;pRows.push(r)})});
   if(!hRows.length&&!pRows.length){toast("لا توجد بيانات للتصدير في هذه الفترة","bad");return}
+  pRows.sort((a,b)=>(a["التاريخ"]+a["وقت البدء"]).localeCompare(b["التاريخ"]+b["وقت البدء"]));hRows.sort((a,b)=>String(a["التاريخ"]).localeCompare(String(b["التاريخ"])));
   const wb=X.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
-  if(hRows.length)X.utils.book_append_sheet(wb,X.utils.json_to_sheet(hRows),"تسليم الوردية 37-1");
-  if(pRows.length)X.utils.book_append_sheet(wb,X.utils.json_to_sheet(pRows),"الجولات الأمنية 37-5");
-  const buf=X.write(wb,{bookType:"xlsx",type:"array"});
-  saveFile(`Security-Logs_${RF.from}_to_${RF.to}.xlsx`,new Uint8Array(buf));
+  const add=(rows,name)=>{const ws=X.utils.json_to_sheet(rows);ws["!cols"]=Object.keys(rows[0]).map(k=>({wch:Math.min(45,Math.max(10,k.length+2,...rows.map(r=>String(r[k]==null?"":r[k]).length+1)))}));X.utils.book_append_sheet(wb,ws,name)};
+  if(pRows.length)add(pRows,"الجولات الأمنية 37-5");
+  if(hRows.length)add(hRows,"تسليم الوردية 37-1");
+  await saveFile(`${RF.type==="patrol"?"Patrols-37-5":"Handovers-37-1"}_${RF.from}_to_${RF.to}.xlsx`,new Uint8Array(X.write(wb,{bookType:"xlsx",type:"array"})));
+  }catch(e){console.error(e);toast("تعذّر التصدير: "+String(e&&e.message||e).slice(0,80),"bad")}
+  finally{if(btn)btn.disabled=false}
 }
 
 /* ---------- SETTINGS (owner) ---------- */
@@ -2101,7 +2108,7 @@ document.addEventListener("click",e=>{
   else if(a==="delAsk")showDetail(true);
   else if(a==="delNo")showDetail(false);
   else if(a==="delYes")deleteRecord();
-  else if(a==="exportX"){if(S.isOwner)exportXlsx()}
+  else if(a==="exportX"){if(S.isOwner)exportXlsx(el)}
   else if(a==="fuOpen"){const box=$(`#fu-${CSS.escape(el.dataset.id)}-${el.dataset.k}`);if(box){box.hidden=false;el.hidden=true;box.querySelector("input")?.focus()}}
   else if(a==="fuClose"){const id=el.dataset.id,k=el.dataset.k;const note=($(`#funote-${CSS.escape(id)}-${k}`)?.value||"").trim();if(!note){toast("اكتب الإجراء المتخذ لإغلاق المتابعة","bad");return}
     const ref=S.db.doc("handovers/"+id);enqueue(ref.path,()=>ref.update({followups:{[k]:{closed:true,closedAt:isoNow(),closedBy:S.uid,note}},updatedAt:isoNow(),updatedBy:S.uid})).then(()=>toast("أُغلقت المتابعة ✓")).catch(()=>{})}
