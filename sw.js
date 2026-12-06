@@ -1,5 +1,5 @@
 /* Service worker: keeps the security-logs app openable without internet. */
-const VER = 'sec-36d9ca9466';
+const VER = 'sec-a89e6efa73';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VER).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

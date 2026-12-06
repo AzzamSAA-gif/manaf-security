@@ -365,12 +365,12 @@ footer.ft{border-top:1px solid var(--line);padding-block:14px;font-size:.78rem;c
   </header>
   <div class="wrap" id="banner"></div>
   <main class="wrap" id="view"></main>
-  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.9</b> · يعمل بدون إنترنت</div></div></footer>
+  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.10</b> · يعمل بدون إنترنت</div></div></footer>
 </div>
 <div id="modal" hidden dir="rtl"></div>
 <div id="login" hidden dir="rtl"><div class="lbox"><div class="logo"><img id="loginlogo" alt="مناف"></div><div><h2>السجلات الأمنية الرقمية</h2><div class="en">Manaf · Security Department</div></div>
 <form id="loginform" autocomplete="off"><label for="pin" style="font-weight:600">الرقم السري <span class="en">PIN</span></label><input id="pin" type="password" inputmode="numeric" maxlength="12"><button class="btn primary big block" type="submit">دخول</button><div id="loginerr" class="err"></div></form>
-<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.9</b> · يعمل بدون إنترنت</div></div></div>
+<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.10</b> · يعمل بدون إنترنت</div></div></div>
 <div id="toast" aria-live="polite"></div>
 
 <script>
@@ -584,7 +584,7 @@ async function gasBoot(){
   if(cached&&cached.name){startGasSession(cached);gas("login").then(r=>{lsSet("sec-who",r);rememberPin(AUTH.pin,r);if(r.name!==AUTH.name||r.role!==AUTH.role)startGasSession(r)}).catch(e=>{if(e.code==="auth")onAuthLost()});return}
   try{const r=await gas("login");lsSet("sec-who",r);rememberPin(AUTH.pin,r);startGasSession(r)}catch(e){if(e.code==="auth"){lsSet("sec-pin",null);AUTH.pin=null;showLogin(e.message)}else showLogin("تعذّر الاتصال — تأكد من الإنترنت ثم حاول مرة أخرى")}
 }
-function startGasSession(r){
+function startGasSession(r){setTimeout(()=>sendPing(true),6000);
   AUTH.role=r.role;AUTH.name=r.name;S.uid=r.name;S.isOwner=r.role==="admin";S.canWrite=true;
   S.recent={handovers:new Map(),patrols:new Map(),loaded:{h:false,p:false}};HSel.date=null;PSel.date=null;SETF=null;
   if(S.db&&S.db.stop)S.db.stop();S.db=makeGasDb();hideLogin();renderUser();startSubs(S.db);
@@ -1986,10 +1986,38 @@ async function exportXlsx(btn){
 
 /* ---------- SETTINGS (owner) ---------- */
 let SETF=null;
+const APP_VER="3.10";
+/* each guard phone tells the server it is alive: when, how many records still wait on it, and any it could not send */
+let PING_T=0;
+async function sendPing(force){
+  if(!GAS||S.isOwner||!AUTH.pin||!NET.online)return;if(!force&&Date.now()-PING_T<180000)return;PING_T=Date.now();
+  try{const sent=lsGet("sec-rej-sent")||"";const rj=(STORE.rejected()||[]).filter(r=>(r.at||"")>sent).slice(0,10);
+    await gas("ping",{pending:STORE.pending(),oldest:STORE.lastPendingAt()||"",ver:APP_VER,rejected:rj.map(r=>({path:r.path,msg:r.msg,at:r.at}))});
+    if(rj.length)lsSet("sec-rej-sent",rj.map(r=>r.at||"").sort().pop())}catch(e){}
+}
+setInterval(()=>sendPing(),300000);
+window.addEventListener("store-drained",()=>sendPing(true));
+window.addEventListener("online",()=>setTimeout(()=>sendPing(true),3000));
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(()=>sendPing(),4000)});
+let SEEN=null,SEEN_T=0;
+const agoAr=iso=>{const m=Math.round((Date.now()-new Date(iso).getTime())/60000);if(m<2)return"الحين";if(m<60)return`قبل ${m} دقيقة`;const h=Math.floor(m/60);if(h<24)return`قبل ${h} ساعة`;return`قبل ${Math.floor(h/24)} يوم`};
+function seenHtml(){
+  if(!SEEN)return`<div class="empty">جارٍ التحميل…</div>`;
+  const names=[...new Set([...(S.settings.guards||[]),...Object.keys(SEEN)])];
+  return names.map(n=>{const x=SEEN[n];if(!x)return`<div class="attrow"><b>${esc(n)}</b><span style="flex:1"></span><span class="chip na">ما اتصل بالإصدار الجديد بعد</span></div>`;
+    const h=(Date.now()-new Date(x.at).getTime())/3600000;
+    return`<div class="attrow"><b>${esc(n)}</b><span class="muted" style="font-size:.85rem">آخر اتصال: <span style="${h>6?"color:var(--bad);font-weight:700":""}">${esc(agoAr(x.at))}</span> · <span class="mono">${esc(dGs(String(x.at).slice(0,10)))} ${tHM(x.at)}</span></span><span style="flex:1"></span>
+      ${x.pending>0?`<span class="chip warn">${x.pending} سجل بانتظار الإرسال${x.oldest?` من <span class="mono">${tHM(x.oldest)}</span>`:""}</span>`:`<span class="chip ok">✓ كل سجلاته واصلة</span>`}
+      ${x.ver&&x.ver!==APP_VER?`<span class="chip bad">إصدار قديم ${esc(x.ver)}</span>`:""}</div>`}).join("")+
+    `<p class="muted" style="font-size:.8rem;margin:10px 0 0">الجوال يرسل حالته كل ما اتصل بالنت. لو «آخر اتصال» قديم، فالجوال طافي أو بدون نت من وقتها، وأي شي سجّله بعدها محفوظ عنده وما وصل. السجلات اللي يرفضها الخادم تنكتب في «سجل العمليات» باسم الحارس.</p>`;
+}
+async function loadSeen(){try{SEEN=await gas("seenList")||{};SEEN_T=Date.now()}catch(e){SEEN=SEEN||{}}const b=$("#seen-box");if(b)b.innerHTML=seenHtml()}
 function renderSettings(){
+  if(GAS&&S.isOwner&&(!SEEN||Date.now()-SEEN_T>60000))setTimeout(loadSeen,0);
   if(!SETF){SETF=clone(S.settings);if(GAS)SETF.guards=clone(S.guardObjs||[]).map(g=>Object.assign(g,{shift:(S.settings.guardShift||{})[g.name]||""}))}
   $("#view").innerHTML=`<div class="stack">
     <div class="pagetitle"><div><h2>الإعدادات</h2><div class="en">Owner only · shifts and guard names</div></div></div>
+    ${GAS?`<div class="card"><div class="cardhead"><div><h3>📱 جوالات الحراس — آخر اتصال</h3><div class="en">When each phone last reached the server, and records still waiting on it</div></div><button class="btn ghost" data-act="seenRefresh">تحديث</button></div><div id="seen-box">${seenHtml()}</div></div>`:""}
     <div class="grid2">
       <div class="card"><div class="cardhead"><div><h3>الورديات</h3><div class="en">Shift names and times (used to auto-detect the current shift)</div></div></div>
         <div id="shiftrows">${SETF.shifts.map((s,i)=>`<div class="shiftrow">
@@ -2135,6 +2163,7 @@ document.addEventListener("click",e=>{
   else if(a==="logout"){lsSet("sec-pin",null);lsSet("sec-who",null);AUTH.pin=null;doLogout(STORE.pending()?"لديك "+STORE.pending()+" سجلات محفوظة في الجوال — ستُرسل تلقائياً عند توفر النت":"")}
   else if(a==="syncNow"){STORE.sync();if(S.db&&S.db.refresh)S.db.refresh();if(!NET.online)toast("جارٍ محاولة الاتصال…")}
   else if(a==="setSave")saveSettings();
+  else if(a==="seenRefresh"){SEEN=null;const b=$("#seen-box");if(b)b.innerHTML=seenHtml();loadSeen()}
   else if(a==="hPick"){HSel.date=el.dataset.d;HSel.shiftId=el.dataset.s;subscribeHandover();renderHandover()}
   else if(a==="edOpen"){if(DET&&canFix(DET.d))showEdit()}
   else if(a==="edCancel")showDetail();
