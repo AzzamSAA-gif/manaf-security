@@ -365,12 +365,12 @@ footer.ft{border-top:1px solid var(--line);padding-block:14px;font-size:.78rem;c
   </header>
   <div class="wrap" id="banner"></div>
   <main class="wrap" id="view"></main>
-  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.11</b> · يعمل بدون إنترنت</div></div></footer>
+  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.12</b> · يعمل بدون إنترنت</div></div></footer>
 </div>
 <div id="modal" hidden dir="rtl"></div>
 <div id="login" hidden dir="rtl"><div class="lbox"><div class="logo"><img id="loginlogo" alt="مناف"></div><div><h2>السجلات الأمنية الرقمية</h2><div class="en">Manaf · Security Department</div></div>
 <form id="loginform" autocomplete="off"><label for="pin" style="font-weight:600">الرقم السري <span class="en">PIN</span></label><input id="pin" type="password" inputmode="numeric" maxlength="12"><button class="btn primary big block" type="submit">دخول</button><div id="loginerr" class="err"></div></form>
-<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.11</b> · يعمل بدون إنترنت</div></div></div>
+<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.12</b> · يعمل بدون إنترنت</div></div></div>
 <div id="toast" aria-live="polite"></div>
 
 <script>
@@ -384,7 +384,7 @@ const FORMS={
   patrol:{code:"MQF-SEM/37-5",title:"سجل الدوريات الأمنية",en:"Security Patrol Log",issue:"9/9/2026",ver:"01/00"},
   visits:{code:"MQF-SEM/37-3",title:"سجل الزوار والمقاولين والموردين",en:"Visitor / Contractor / Supplier Register",issue:"9/9/2026",ver:"01/00"},
   exits:{code:"MQF-SEM/37-6",title:"سجل استئذان وخروج الموظفين",en:"Employee Permission / Exit Log",issue:"9/9/2026",ver:"01/00"},
-  attendance:{code:"",title:"كشف حضور وانصراف أفراد الأمن",en:"Security Guards Attendance Sheet",issue:"",ver:"01/00"}
+  attendance:{code:"MQF-OHS/32-15",title:"كشف حضور وانصراف أفراد الأمن",en:"Security Guards Attendance Sheet",issue:"07/12/2026",ver:"01/00"}
 };
 const AREAS=[
   {k:"perimeter",ar:"المحيط / السور",en:"Perimeter / Fence"},
@@ -1355,7 +1355,7 @@ function attHrHtml(H,o){
       <div style="margin-bottom:3px">المسمى: <b>${esc(HR_SIGNER.title)}</b></div>
       <div style="display:flex;align-items:flex-end;gap:12px;min-height:70px">التوقيع:${!blank&&HR_SIG?`<img src="${HR_SIG}" alt="" style="height:70px;width:auto">`:`<span style="flex:1;border-bottom:1px dotted #555;height:50px"></span>`}</div>
       <div style="margin-top:4px">التاريخ: ${blank?`<span style="display:inline-block;width:200px;border-bottom:1px dotted #555">&nbsp;</span>`:`<b>${esc(dG(ymd(new Date())))}</b>`}</div></td></tr></table>`;
-  const foot=`<div style="display:flex;justify-content:space-between;margin-top:10px;padding-top:6px;border-top:2px solid ${G};font-size:11.5px;color:#555"><span>شركة مناف للصناعات الغذائية | إدارة الأمن والسلامة | نموذج خاضع للتحكم</span><span>${F.code?esc(F.code)+" · ":""}الإصدار ${esc(F.ver)} · صفحة 1 من 1</span></div>`;
+  const foot=`<div style="display:flex;justify-content:space-between;margin-top:10px;padding-top:6px;border-top:2px solid ${G};font-size:11.5px;color:#555"><span>شركة مناف للصناعات الغذائية | إدارة الأمن والسلامة | نموذج خاضع للتحكم</span><span>${F.code?"\u2066"+esc(F.code)+"\u2069 · ":""}الإصدار ${esc(F.ver)} · صفحة 1 من 1</span></div>`;
   return head+sum+mat+sig+foot;
 }
 const HR_SIGNER={name:"م. عزام سعيد اللهيبي",title:"مدير قسم السلامة والأمن"};let HR_SIG=null;
@@ -2015,7 +2015,7 @@ async function exportXlsx(btn){
 
 /* ---------- SETTINGS (owner) ---------- */
 let SETF=null;
-const APP_VER="3.11";
+const APP_VER="3.12";
 /* each guard phone tells the server it is alive: when, how many records still wait on it, and any it could not send */
 let PING_T=0;
 async function sendPing(force){
