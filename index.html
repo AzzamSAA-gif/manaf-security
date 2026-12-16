@@ -365,12 +365,12 @@ footer.ft{border-top:1px solid var(--line);padding-block:14px;font-size:.78rem;c
   </header>
   <div class="wrap" id="banner"></div>
   <main class="wrap" id="view"></main>
-  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.12</b> · يعمل بدون إنترنت</div></div></footer>
+  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.13</b> · يعمل بدون إنترنت</div></div></footer>
 </div>
 <div id="modal" hidden dir="rtl"></div>
 <div id="login" hidden dir="rtl"><div class="lbox"><div class="logo"><img id="loginlogo" alt="مناف"></div><div><h2>السجلات الأمنية الرقمية</h2><div class="en">Manaf · Security Department</div></div>
 <form id="loginform" autocomplete="off"><label for="pin" style="font-weight:600">الرقم السري <span class="en">PIN</span></label><input id="pin" type="password" inputmode="numeric" maxlength="12"><button class="btn primary big block" type="submit">دخول</button><div id="loginerr" class="err"></div></form>
-<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.12</b> · يعمل بدون إنترنت</div></div></div>
+<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.13</b> · يعمل بدون إنترنت</div></div></div>
 <div id="toast" aria-live="polite"></div>
 
 <script>
@@ -1169,6 +1169,7 @@ const gShiftOf=n=>shiftById((S.settings.guardShift||{})[n]||"")||null;
 const isJoker=n=>(S.settings.guardShift||{})[n]==="*";
 const ATT_OFF=["غياب","إجازة","إجازة مرضية","راحة"];
 const jkNote=n=>{n=String(n||"");if(!/جوكر|تغطية/.test(n))return"";const m=n.match(/بدل ([^—·]+)/);return"جوكر"+(m?" بدل "+m[1].trim():"")};
+const attDistCell=i=>{if(!i)return"";if(i.dist===""||i.dist==null)return i.manual?"":`<span class="chip na">بدون موقع</span>`;const r=(S.settings.site||{}).radius||150;return i.dist>r?`<span class="chip bad">${i.dist} م · خارج النطاق</span>`:i.dist+" م"};
 const offChip=st=>`<span class="chip ${st==="غياب"?"bad":"na"}">${esc(st)}</span>`;
 const attGrace=()=>{const g=S.settings.site&&S.settings.site.grace;return isFinite(+g)?+g:15};
 /* the shift whose check-in window is open now: started already, or starting within 90 minutes */
@@ -1203,14 +1204,14 @@ function renderAttend(){
   const inNow=last&&last.type==="in"&&Date.now()-new Date(last.at).getTime()<16*3600000;
   $("#view").innerHTML=`<div class="stack">
     <div class="pagetitle"><div><h2>الحضور والانصراف</h2><div class="en">Guard attendance — on site only · GPS + gate photo</div></div></div>
-    ${site?"":`<div class="banner warn">📍 <div><b>موقع المصنع لم يُحدد بعد</b> — ${S.isOwner?`حدده من <a href="#settings">الإعدادات</a> وأنت في المصنع.`:"راجع مسؤول السلامة."}</div></div>`}
+    ${site||!S.isOwner?"":`<div class="banner warn">📍 <div><b>موقع المصنع لم يُحدد بعد</b> — ${S.isOwner?`حدده من <a href="#settings">الإعدادات</a> وأنت في المصنع.`:"راجع مسؤول السلامة."}</div></div>`}
     ${S.isOwner?"":`<div class="card" style="border-color:var(--brand)">
       <div class="cardhead"><div><h3>${esc(AUTH.name||"")}</h3><div class="en">${jkOn()?`<b>جوكر</b>${inNow?"":" — اختر الوردية اللي بتغطيها قبل تسجيل الحضور"} · `:""}${my?`ورديتك: <b>${esc(my.name)}</b> <span class="mono">⁦${esc(my.start)} – ${esc(my.end)}⁩</span> · `:""}${last?`آخر تسجيل: ${last.type==="in"?"حضور":"انصراف"} — ${esc(dGs(last.at.slice(0,10)))} <span class="mono">${tHM(last.at)}</span>`:"ما سجّلت حضور على هذا الجوال بعد"}</div></div>${last?attState(last):""}</div>
       ${!inNow&&!isJoker(AUTH.name)?`<label class="chk" style="display:flex;gap:8px;align-items:center;margin-bottom:10px;font-weight:600"><input type="checkbox" id="att-jk-on" ${JK.on?"checked":""}> 🔁 بغطّي وردية غير ورديتي (جوكر)</label>`:""}
       ${jkOn()&&!inNow?jkBox():""}<div class="row" style="gap:10px">
-        <label class="btn ${inNow?"":"primary"} big attcam phcam" style="flex:1">✅ تسجيل حضور<input type="file" accept="image/*" capture="environment" id="att-in" ${dis()} ${site?"":"disabled"}></label>
-        <label class="btn ${inNow?"primary":""} big attcam phcam" style="flex:1">🚪 تسجيل انصراف<input type="file" accept="image/*" capture="environment" id="att-out" ${dis()} ${site?"":"disabled"}></label></div>
-      <div id="att-msg" class="muted" style="margin-top:10px;font-size:.88rem">${ATT_BUSY?"جارٍ التسجيل…":ATT_MSG||"تفتح الكاميرا: صوّر البوابة، والبرنامج يتأكد إنك داخل الموقع ويختم الصورة باسمك والوقت والموقع."}</div></div>`}
+        <label class="btn ${inNow?"":"primary"} big attcam phcam" style="flex:1">✅ تسجيل حضور<input type="file" accept="image/*" capture="environment" id="att-in" ${dis()}></label>
+        <label class="btn ${inNow?"primary":""} big attcam phcam" style="flex:1">🚪 تسجيل انصراف<input type="file" accept="image/*" capture="environment" id="att-out" ${dis()}></label></div>
+      <div id="att-msg" class="muted" style="margin-top:10px;font-size:.88rem">${ATT_BUSY?"جارٍ التسجيل…":ATT_MSG||"تفتح الكاميرا: صوّر البوابة، والبرنامج يختم الصورة باسمك والوقت وموقعك."}</div></div>`}
     ${attShiftCard()}
     ${S.isOwner?"":`<div class="card"><div class="cardhead"><div><h3>سجلي</h3><div class="en">My recent check-ins on this phone</div></div></div>
       ${mine.length?`<div class="rounds"><table class="tbl"><thead><tr><th>النوع</th><th>التاريخ</th><th>الوقت</th><th>المسافة</th><th>الحالة</th><th>صورة</th></tr></thead><tbody>${mine.map(x=>`<tr><td><b>${x.type==="in"?"حضور":"انصراف"}</b></td><td>${esc(dGs(x.at.slice(0,10)))}</td><td class="mono">${tHM(x.at)}</td><td class="mono">${x.dist!=null?x.dist+" م":""}</td><td>${attState(x)}</td><td><button type="button" class="phlink" data-act="phView" data-ids="${esc(x.id)}" data-t="${esc((x.type==="in"?"حضور":"انصراف")+" · "+tHM(x.at))}">📷</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">لا يوجد</div>`}</div>`}
@@ -1269,7 +1270,7 @@ function attReportHtml(){
   ${rows.length?`<div class="rounds"><table class="tbl"><thead><tr><th>التاريخ</th><th>الحارس</th><th>الوردية</th><th>الحضور</th><th>التأخير</th><th>الانصراف</th><th>المسافة</th><th>صور</th>${ed?"<th></th>":""}</tr></thead><tbody>
   ${rows.map(r=>{const i=r.ins[0],o=r.outs[r.outs.length-1],off=!i&&r.offs[0];const all=[...r.ins,...r.outs,...r.offs];const ids=all.map(x=>x.id),pids=all.filter(x=>x.photo&&!x.manual).map(x=>x.id);
     const man=all.some(x=>x.manual||/تعديل المسؤول/.test(x.note||""));const cov=i&&/تغطية|جوكر/.test(i.note||"");
-    return `<tr><td>${esc(dGs(r.date))}</td><td><b>${esc(r.guard)}</b>${cov?` <span class="chip brand">${esc(jkNote(i.note)||"جوكر")}</span>`:""}${man?` <span class="chip na" title="${esc(all.map(x=>x.note).filter(Boolean).join(" · "))}">يدوي</span>`:""}</td><td>${esc(r.shift||"—")}</td>${off?`<td colspan="3">${offChip(off.status)}</td>`:`<td class="mono">${i?tHM(i.at):"—"}</td><td>${i?(i.late>0?`<span class="chip bad">${i.late} د</span>`:`<span class="chip ok">في الوقت</span>`):"—"}</td><td class="mono">${o?tHM(o.at):`<span class="muted">—</span>`}</td>`}<td class="mono">${i&&i.dist!==""&&i.dist!=null?i.dist+" م":""}</td><td>${pids.length?`<button type="button" class="phlink" data-act="phView" data-ids="${esc(pids.join(","))}" data-t="${esc(r.guard+" · "+dGs(r.date))}">📷 ${pids.length}</button>`:`<span class="muted">—</span>`}</td>${ed?`<td style="white-space:nowrap"><button type="button" class="btn ghost" data-act="attEdit" data-g="${esc(r.guard)}" data-d="${esc(r.date)}" data-s="${esc(r.shift||"")}">تعديل</button><button type="button" class="btn ghost" data-act="attDel" data-ids="${esc(ids.join(","))}" data-n="${esc(r.guard)}">حذف</button></td>`:""}</tr>`}).join("")}
+    return `<tr><td>${esc(dGs(r.date))}</td><td><b>${esc(r.guard)}</b>${cov?` <span class="chip brand">${esc(jkNote(i.note)||"جوكر")}</span>`:""}${man?` <span class="chip na" title="${esc(all.map(x=>x.note).filter(Boolean).join(" · "))}">يدوي</span>`:""}</td><td>${esc(r.shift||"—")}</td>${off?`<td colspan="3">${offChip(off.status)}</td>`:`<td class="mono">${i?tHM(i.at):"—"}</td><td>${i?(i.late>0?`<span class="chip bad">${i.late} د</span>`:`<span class="chip ok">في الوقت</span>`):"—"}</td><td class="mono">${o?tHM(o.at):`<span class="muted">—</span>`}</td>`}<td class="mono">${attDistCell(i)}</td><td>${pids.length?`<button type="button" class="phlink" data-act="phView" data-ids="${esc(pids.join(","))}" data-t="${esc(r.guard+" · "+dGs(r.date))}">📷 ${pids.length}</button>`:`<span class="muted">—</span>`}</td>${ed?`<td style="white-space:nowrap"><button type="button" class="btn ghost" data-act="attEdit" data-g="${esc(r.guard)}" data-d="${esc(r.date)}" data-s="${esc(r.shift||"")}">تعديل</button><button type="button" class="btn ghost" data-act="attDel" data-ids="${esc(ids.join(","))}" data-n="${esc(r.guard)}">حذف</button></td>`:""}</tr>`}).join("")}
   </tbody></table></div>`:`<div class="empty">لا يوجد تسجيل حضور في هذه الفترة</div>`}`;
 }
 const attFile=ext=>`Guard-Attendance_${AT.from}${AT.to!==AT.from?"_to_"+AT.to:""}.${ext}`;
@@ -1346,7 +1347,7 @@ function attHrHtml(H,o){
   const sig=`<table style="width:100%;border-collapse:collapse;margin-top:16px"><tr>
     <td style="${B}padding:10px 14px;vertical-align:top;font-size:13px;color:#333;line-height:1.8">
       <b style="font-size:14px;color:${G}">ملاحظات</b><br>
-      • كل تسجيل حضور موثّق بصورة للبوابة مختومة بالوقت وموقع GPS، ويُتحقق من التواجد داخل نطاق المصنع على الخادم.<br>
+      • كل تسجيل حضور موثّق بصورة للبوابة مختومة بالوقت وموقع GPS، ويُسجَّل بُعد الحارس عن المصنع وقت التسجيل.<br>
       • التأخير يُحسب من بداية وردية الحارس بعد سماح ${blank?"......":attGrace()} دقيقة.<br>
       ${blank?"• ..............................................................................................................":`• تاريخ ووقت الإصدار: ${esc(dG(ymd(new Date())))} ${tHM(new Date().toISOString())}`}</td>
     <td style="${B}padding:10px 16px;width:430px;vertical-align:top;font-size:14px">
@@ -1427,22 +1428,19 @@ async function attDel(btn){
 async function attendShot(input,type){
   const f=input.files&&input.files[0];input.value="";if(!f||ATT_BUSY||!canEditData())return;
   const msg=t=>{ATT_MSG=t;const m=$("#att-msg");if(m)m.innerHTML=t};ATT_MSG="";const site=S.settings.site;
-  if(!site){toast("موقع المصنع لم يُحدد بعد","bad");return}
   ATT_BUSY=true;msg("📍 جارٍ تحديد موقعك…");
   try{
-    const pos=await(ATTP||getPos(true));ATTP=null;
-    if(!pos){msg(`<b style="color:var(--bad)">ما قدرنا نحدد موقعك</b> — فعّل خدمة الموقع (GPS) للمتصفح وحاول مرة ثانية.`);return}
-    const dist=distM(site.lat,site.lng,pos.lat,pos.lng);
-    if(pos.acc>150){msg(`<b style="color:var(--bad)">دقة الموقع ضعيفة (±${pos.acc} م)</b> — اطلع لمكان مكشوف وحاول مرة ثانية.`);return}
-    if(dist>site.radius){msg(`<b style="color:var(--bad)">أنت خارج الموقع</b> — تبعد <b>${dist} م</b> عن المصنع والمسموح ${site.radius} م. ما انسجل شي.`);toast("أنت خارج نطاق الموقع","bad");return}
+    /* no area condition: the location is recorded when the phone gives one, never required */
+    const pos=await(ATTP||getPos(true)).catch(()=>null);ATTP=null;
+    const dist=pos&&site?distM(site.lat,site.lng,pos.lat,pos.lng):null;
     msg("جارٍ تجهيز الصورة…");const at=new Date();const p2=n=>String(n).padStart(2,"0");
     const jk=type==="in"&&jkOn()?{shift:JK.s||"",forG:JK.f||"",cover:true}:null;const jkS=jk&&shiftById(jk.shift);
-    const {full,thumb}=await makePhoto(f,[`${type==="in"?"حضور":"انصراف"} — ${AUTH.name||""}${jkS?` — جوكر: ${jkS.name}${jk.forG?" بدل "+jk.forG:""}`:""}`,`${dG(ymd(at))} — ${p2(at.getHours())}:${p2(at.getMinutes())}:${p2(at.getSeconds())}`,`GPS  ${pos.lat.toFixed(6)}, ${pos.lng.toFixed(6)}  ±${pos.acc}m`,`داخل الموقع — ${dist} م عن نقطة المصنع`,"شركة مناف للصناعات الغذائية — إدارة الأمن والسلامة"]);
+    const {full,thumb}=await makePhoto(f,[`${type==="in"?"حضور":"انصراف"} — ${AUTH.name||""}${jkS?` — جوكر: ${jkS.name}${jk.forG?" بدل "+jk.forG:""}`:""}`,`${dG(ymd(at))} — ${p2(at.getHours())}:${p2(at.getMinutes())}:${p2(at.getSeconds())}`,(pos?`GPS  ${pos.lat.toFixed(6)}, ${pos.lng.toFixed(6)}  ±${pos.acc}m`:"GPS  —  الموقع غير متاح"),`داخل الموقع — ${dist} م عن نقطة المصنع`,"شركة مناف للصناعات الغذائية — إدارة الأمن والسلامة"]);
     const id="at"+rid();await IDB.set("at:"+id,{thumb,full});PHC[id]=thumb;
-    const rec={id,type,at:at.toISOString(),guard:AUTH.name,dist,acc:pos.acc};if(jk)rec.jkShift=jk.shift;
+    const rec={id,type,at:at.toISOString(),guard:AUTH.name,dist,acc:pos?pos.acc:null};if(jk)rec.jkShift=jk.shift;
     const L=(lsGet("att-mine")||[]);L.unshift(rec);lsSet("att-mine",L.slice(0,40));
-    await STORE.write("att/"+id,"attend",Object.assign({type,at:rec.at,lat:pos.lat,lng:pos.lng,acc:pos.acc,full,thumb},jk||{}));
-    ATT_MSG=`<b style="color:var(--ok)">${type==="in"?"تم تسجيل الحضور":"تم تسجيل الانصراف"} ✓</b> — ${dist} م عن نقطة المصنع.`;toast(type==="in"?"تم تسجيل الحضور ✓":"تم تسجيل الانصراف ✓");ATT_REP=null;ATT_SRV=ATT_SRV&&ATT_SRV.concat([{id}]);if(jk){JK.on=false;JK.f=""}
+    await STORE.write("att/"+id,"attend",Object.assign({type,at:rec.at,lat:pos?pos.lat:"",lng:pos?pos.lng:"",acc:pos?pos.acc:"",full,thumb},jk||{}));
+    ATT_MSG=`<b style="color:var(--ok)">${type==="in"?"تم تسجيل الحضور":"تم تسجيل الانصراف"} ✓</b>${dist!=null?` — ${dist} م عن نقطة المصنع.`:pos?"":" — بدون موقع (خدمة الموقع مقفلة)."}`;toast(type==="in"?"تم تسجيل الحضور ✓":"تم تسجيل الانصراف ✓");ATT_REP=null;ATT_SRV=ATT_SRV&&ATT_SRV.concat([{id}]);if(jk){JK.on=false;JK.f=""}
   }catch(e){msg(`<b style="color:var(--bad)">تعذّر التسجيل</b> — حاول مرة ثانية.`)}
   finally{ATT_BUSY=false;if(S.view==="attend")renderAttend()}
 }
@@ -2015,7 +2013,7 @@ async function exportXlsx(btn){
 
 /* ---------- SETTINGS (owner) ---------- */
 let SETF=null;
-const APP_VER="3.12";
+const APP_VER="3.13";
 /* each guard phone tells the server it is alive: when, how many records still wait on it, and any it could not send */
 let PING_T=0;
 async function sendPing(force){
