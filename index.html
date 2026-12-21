@@ -1365,7 +1365,8 @@ async function attPdf(btn){
   const H=attHrData();if(H.days.length>31){toast("اختر فترة شهر واحد كحد أقصى للكشف","bad");return}
   if(!H.guards.length){toast("لا توجد بيانات للتصدير","bad");return}
   if(btn)btn.disabled=true;toast("جارٍ تجهيز الكشف…");
-  if(!HR_SIG&&GAS)try{const r=await gas("attSig");if(r&&r.src)HR_SIG=r.src}catch(e){}
+  if(!HR_SIG)try{const b=await fetch("sign-azzam.png",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.blob()});HR_SIG=await new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(b)})}catch(e){}
+   if(!HR_SIG&&GAS)try{const r=await gas("attSig");if(r&&r.src)HR_SIG=r.src}catch(e){}
   try{
     await loadJs("https:\/\/cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",()=>window.html2canvas);
     await loadJs("https:\/\/cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",()=>window.jspdf);
@@ -2013,7 +2014,7 @@ async function exportXlsx(btn){
 
 /* ---------- SETTINGS (owner) ---------- */
 let SETF=null;
-const APP_VER="3.13";
+const APP_VER="3.14";
 /* each guard phone tells the server it is alive: when, how many records still wait on it, and any it could not send */
 let PING_T=0;
 async function sendPing(force){
