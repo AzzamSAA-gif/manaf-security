@@ -365,12 +365,12 @@ footer.ft{border-top:1px solid var(--line);padding-block:14px;font-size:.78rem;c
   </header>
   <div class="wrap" id="banner"></div>
   <main class="wrap" id="view"></main>
-  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.15</b> · يعمل بدون إنترنت</div></div></footer>
+  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.16</b> · يعمل بدون إنترنت</div></div></footer>
 </div>
 <div id="modal" hidden dir="rtl"></div>
 <div id="login" hidden dir="rtl"><div class="lbox"><div class="logo"><img id="loginlogo" alt="مناف"></div><div><h2>السجلات الأمنية الرقمية</h2><div class="en">Manaf · Security Department</div></div>
 <form id="loginform" autocomplete="off"><label for="pin" style="font-weight:600">الرقم السري <span class="en">PIN</span></label><input id="pin" type="password" inputmode="numeric" maxlength="12"><button class="btn primary big block" type="submit">دخول</button><div id="loginerr" class="err"></div></form>
-<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.15</b> · يعمل بدون إنترنت</div></div></div>
+<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.16</b> · يعمل بدون إنترنت</div></div></div>
 <div id="toast" aria-live="polite"></div>
 
 <script>
@@ -1350,6 +1350,7 @@ function attHrHtml(H,o){
       • كل تسجيل حضور موثّق بصورة للبوابة مختومة بالوقت وموقع GPS، ويُسجَّل بُعد الحارس عن المصنع وقت التسجيل.<br>
       ${(()=>{if(blank)return"";const B=(ATT_REP||[]).filter(x=>/قبل تشغيل نظام الحضور/.test(x.note||"")).map(x=>x.date).sort();return B.length?`• الفترة من ${esc(dG(B[0]))} إلى ${esc(dG(B[B.length-1]))} أُدخلت يدوياً بتأكيد المسؤول قبل تشغيل نظام الحضور، وليست موثّقة بصورة وموقع (علامة *).<br>`:""})()}
       • التأخير يُحسب من بداية وردية الحارس بعد سماح ${blank?"......":attGrace()} دقيقة.<br>
+      ${blank?"":"• وفّرت الشركة سيارة لأفراد الأمن، وأحياناً لا تتم تعبئتها بالبنزين فتبقى متوقفة.<br>"}
       ${blank?"• ..............................................................................................................":`• تاريخ ووقت الإصدار: ${esc(dG(ymd(new Date())))} ${tHM(new Date().toISOString())}`}</td>
     <td style="${B}padding:10px 16px;width:430px;vertical-align:top;font-size:14px">
       <div style="font-weight:800;font-size:15px;color:${G};margin-bottom:6px">أعدّه واعتمده</div>
@@ -2015,7 +2016,7 @@ async function exportXlsx(btn){
 
 /* ---------- SETTINGS (owner) ---------- */
 let SETF=null;
-const APP_VER="3.15";
+const APP_VER="3.16";
 /* each guard phone tells the server it is alive: when, how many records still wait on it, and any it could not send */
 let PING_T=0;
 async function sendPing(force){
