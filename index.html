@@ -365,12 +365,12 @@ footer.ft{border-top:1px solid var(--line);padding-block:14px;font-size:.78rem;c
   </header>
   <div class="wrap" id="banner"></div>
   <main class="wrap" id="view"></main>
-  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.19</b> · يعمل بدون إنترنت</div></div></footer>
+  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.20</b> · يعمل بدون إنترنت</div></div></footer>
 </div>
 <div id="modal" hidden dir="rtl"></div>
 <div id="login" hidden dir="rtl"><div class="lbox"><div class="logo"><img id="loginlogo" alt="مناف"></div><div><h2>السجلات الأمنية الرقمية</h2><div class="en">Manaf · Security Department</div></div>
 <form id="loginform" autocomplete="off"><label for="pin" style="font-weight:600">الرقم السري <span class="en">PIN</span></label><input id="pin" type="password" inputmode="numeric" maxlength="12"><button class="btn primary big block" type="submit">دخول</button><div id="loginerr" class="err"></div></form>
-<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.19</b> · يعمل بدون إنترنت</div></div></div>
+<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.20</b> · يعمل بدون إنترنت</div></div></div>
 <div id="toast" aria-live="polite"></div>
 
 <script>
@@ -608,7 +608,7 @@ function guardsCardGas(){
   return `<div class="card"><div class="cardhead"><div><h3>أفراد الأمن والأرقام السرية</h3><div class="en">Each guard signs in with their own PIN</div></div><span class="chip brand">${SETF.guards.length}</span></div>
     <div>${SETF.guards.length?SETF.guards.map((g,i)=>`<div class="gprow"><div class="field"><label>الاسم</label><input type="text" id="gp-name-${i}" data-sf="guards.${i}.name" value="${esc(g.name||"")}"></div><div class="field"><label>الرقم السري</label><input type="text" inputmode="numeric" id="gp-pin-${i}" data-sf="guards.${i}.pin" value="${esc(g.pin||"")}" class="mono"></div><div class="field"><label>الوردية</label><select id="gp-shift-${i}" data-sf="guards.${i}.shift"><option value="">— غير محدد —</option><option value="*" ${g.shift==="*"?"selected":""}>جوكر — يغطي أي وردية</option>${SETF.shifts.map(s=>`<option value="${esc(s.id)}" ${g.shift===s.id?"selected":""}>${esc(s.name)}</option>`).join("")}</select></div><button class="btn ghost" data-act="gpDel" data-i="${i}">حذف</button></div>`).join(""):'<div class="empty"><b>لا يوجد حراس بعد</b>أضف كل حارس برقم سري خاص به (4 أرقام أو أكثر).</div>'}</div>
     <div class="row" style="margin-top:10px"><button class="btn" data-act="gpAdd">+ إضافة حارس</button><button class="btn ghost" data-act="gpGen">توليد أرقام للفارغ</button></div>
-    <p class="muted" style="font-size:.82rem;margin-bottom:0">الوردية تحدد مين المطلوب يسجّل حضور في كل وردية، ويُحسب التأخير على بدايتها. «جوكر» ما له وردية ثابتة: يغطي أي وردية ويُحسب على الوردية اللي حضر لها. بعد الحفظ أعطِ كل حارس رقمه. لإيقاف حارس احذفه من القائمة فيتوقف دخوله فوراً.</p></div>`;
+    <p class="muted" style="font-size:.82rem;margin-bottom:0">${S.settings.guardShiftNext&&!gsNextOn()?`<span style="display:block;margin-bottom:6px;color:var(--brand);font-weight:700">📅 توزيع جديد يبدأ من ${esc(dG(S.settings.guardShiftNext.from))}: ${Object.entries(S.settings.guardShiftNext.map).map(([n,id])=>`${esc(n)} ← ${esc(id==="*"?"جوكر":(shiftById(id)||{}).name||id)}`).join(" · ")}. الخانات تحت هي التوزيع الحالي لين ذاك اليوم.</span>`:""}الوردية تحدد مين المطلوب يسجّل حضور في كل وردية، ويُحسب التأخير على بدايتها. «جوكر» ما له وردية ثابتة: يغطي أي وردية ويُحسب على الوردية اللي حضر لها. بعد الحفظ أعطِ كل حارس رقمه. لإيقاف حارس احذفه من القائمة فيتوقف دخوله فوراً.</p></div>`;
 }
 function gasHelpCard(){
   return `<div class="card"><h3>طريقة عمل النظام</h3><div class="en" style="margin-bottom:8px">How it works</div>
@@ -1165,8 +1165,11 @@ function distM(a,b,c,d){const R=6371000,r=x=>x*Math.PI/180;const h=Math.sin(r(c-
 const attMine=()=>{const L=lsGet("att-mine")||[];return L.filter(x=>x.guard===AUTH.name)};
 const tHM=iso=>{const d=new Date(iso);return isNaN(d)?"":String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
 function attState(x){if(GAS&&STORE.hasPending("att/"+x.id))return`<span class="chip warn">⏳ بانتظار الإرسال</span>`;if(ATT_SRV&&!ATT_SRV.some(s=>s.id===x.id)&&Date.now()-new Date(x.at).getTime()>120000)return`<span class="chip bad">لم يُقبل</span>`;return`<span class="chip ok">✓ مسجّل</span>`}
-const gShiftOf=n=>shiftById((S.settings.guardShift||{})[n]||"")||null;
-const isJoker=n=>(S.settings.guardShift||{})[n]==="*";
+/* the shift plan in force now: a planned change (guardShiftNext) applies from its date; same rule as the server */
+const gsNextOn=()=>{const n=S.settings.guardShiftNext;return!!(n&&n.from&&n.map&&ymd(new Date(Date.now()+3*3600000))>=n.from)};
+const GSeff=()=>gsNextOn()?S.settings.guardShiftNext.map:(S.settings.guardShift||{});
+const gShiftOf=n=>shiftById(GSeff()[n]||"")||null;
+const isJoker=n=>GSeff()[n]==="*";
 const ATT_OFF=["غياب","إجازة","إجازة مرضية","راحة"];
 const jkNote=n=>{n=String(n||"");if(!/جوكر|تغطية/.test(n))return"";const m=n.match(/بدل ([^—·]+)/);return"جوكر"+(m?" بدل "+m[1].trim():"")};
 const attDistCell=i=>{if(!i)return"";if(i.dist===""||i.dist==null)return i.manual?"":`<span class="chip na">بدون موقع</span>`;const r=(S.settings.site||{}).radius||150;return i.dist>r?`<span class="chip bad">${i.dist} م · خارج النطاق</span>`:i.dist+" م"};
@@ -1176,7 +1179,7 @@ const attGrace=()=>{const g=S.settings.site&&S.settings.site.grace;return isFini
 function attWindowShift(now=new Date()){let best=null;for(const off of [-1,0,1]){const d=new Date(now);d.setDate(d.getDate()+off);const day=ymd(d);for(const s of shiftsL()){const st=shiftStartDate(day,s);if(st.getTime()<=now.getTime()+90*60000&&(!best||st>best.st))best={shift:s,date:day,st}}}return best}
 function attRecs(){const L=(ATT_SRV||[]).slice();const ids=new Set(L.map(x=>x.id));attMine().forEach(x=>{if(!ids.has(x.id))L.push(Object.assign({},x,{local:true}))});return L}
 function attShiftCard(){
-  const w=attWindowShift();if(!w)return"";const GS=S.settings.guardShift||{};const grace=attGrace();
+  const w=attWindowShift();if(!w)return"";const GS=w.st.getTime()>=Date.now()-86400000&&S.settings.guardShiftNext&&S.settings.guardShiftNext.from&&ymd(new Date(w.st.getTime()+3*3600000))>=S.settings.guardShiftNext.from?S.settings.guardShiftNext.map:(S.settings.guardShift||{});const grace=attGrace();
   const exp=(S.settings.guards||[]).filter(n=>GS[n]===w.shift.id);const st=w.st.getTime(),now=Date.now();
   const R=attRecs().filter(x=>{if(x.type!=="in")return false;if(!x.local)return x.date===w.date&&x.shift===w.shift.name;if(x.jkShift)return x.jkShift===w.shift.id&&Math.abs(new Date(x.at).getTime()-st)<16*3600000;const t=new Date(x.at).getTime();return t>=st-3*3600000&&t<=st+8*3600000});
   const OFF=attRecs().filter(x=>x.type==="off"&&x.date===w.date&&x.shift===w.shift.name);
@@ -1195,7 +1198,7 @@ let ATT_T=0,JK={s:"",f:"",on:false};const jkOn=()=>isJoker(AUTH.name)||JK.on;
 document.addEventListener("change",e=>{const t=e.target;if(!t)return;if(t.id==="att-jk-s"){JK.s=t.value;JK.f="";if(S.view==="attend")renderAttend()}if(t.id==="att-jk-f")JK.f=t.value;if(t.id==="att-jk-on"){JK.on=t.checked;if(S.view==="attend")renderAttend()}});
 function jkBox(){
   const w=attWindowShift();if(!JK.s||!shiftById(JK.s))JK.s=w?w.shift.id:(shiftsL()[0]||{}).id;
-  const GS=S.settings.guardShift||{};const reg=(S.settings.guards||[]).filter(n=>GS[n]===JK.s);
+  const GS=GSeff();const reg=(S.settings.guards||[]).filter(n=>GS[n]===JK.s);
   return `<div class="gform" style="margin-bottom:10px"><div class="field"><label class="req">الوردية اللي بتغطيها</label><select id="att-jk-s">${shiftsL().map(x=>`<option value="${esc(x.id)}" ${x.id===JK.s?"selected":""}>${esc(x.name)} ${esc(x.start)}–${esc(x.end)}</option>`).join("")}</select></div>
     <div class="field"><label>بدل مين (اختياري)</label><select id="att-jk-f"><option value="">—</option>${reg.map(n=>`<option ${n===JK.f?"selected":""}>${esc(n)}</option>`).join("")}</select></div></div>`;
 }
@@ -1278,12 +1281,14 @@ const WD=["الأحد","الإثنين","الثلاثاء","الأربعاء","�
 /* one row per guard, one cell per day: the data behind the HR sheet (PDF and Excel) */
 function attHrData(){
   const days=[];for(let d=new Date(AT.from+"T12:00:00");ymd(d)<=AT.to;d.setDate(d.getDate()+1))days.push(ymd(d));
-  const R=attResolved(ATT_REP);const GS=S.settings.guardShift||{};
+  const R=attResolved(ATT_REP);const GS=GSeff();
+  /* the shift a guard actually worked in the period (most of his check-ins), so an old month keeps its own plan */
+  const worked=n=>{const c={};R.filter(x=>x.guard===n&&x.type==="in"&&x.date>=AT.from&&x.date<=AT.to&&x.shift).forEach(x=>{c[x.shift]=(c[x.shift]||0)+1});const top=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];return top?shiftsL().find(s=>s.name===top)||null:null};
   const so=n=>{const i=shiftsL().findIndex(s=>s.id===GS[n]);return i<0?99:i};
   const names=[...new Set([...(S.settings.guards||[]),...R.map(x=>x.guard)])].filter(n=>(S.settings.guards||[]).includes(n)||R.some(x=>x.guard===n));
-  names.sort((a,b)=>so(a)-so(b));
+  const so2=n=>{const w=worked(n);const i=w?shiftsL().findIndex(s=>s.id===w.id):-1;return i<0?so(n):i};names.sort((a,b)=>so2(a)-so2(b));
   const now=Date.now(),grace=attGrace();
-  const guards=names.map(n=>{const s=gShiftOf(n);const sum={present:0,ontime:0,late:0,lateMin:0,none:0,noOut:0,abs:0,leave:0};
+  const guards=names.map(n=>{const s=worked(n)||gShiftOf(n);const sum={present:0,ontime:0,late:0,lateMin:0,none:0,noOut:0,abs:0,leave:0};
     const jk=isJoker(n);const cells=days.map(d=>{const i=R.find(x=>x.guard===n&&x.date===d&&x.type==="in");const off=!i&&R.find(x=>x.guard===n&&x.date===d&&x.type==="off");
       if(off){if(off.status==="غياب")sum.abs++;else sum.leave++;return{k:"off",st:off.status}}const o=R.filter(x=>x.guard===n&&x.date===d&&x.type==="out").pop();
       if(i){sum.present++;if(i.late>0){sum.late++;sum.lateMin+=+i.late}else sum.ontime++;const ss=s||shiftsL()[0];const dur=((toMin(ss.end)-toMin(ss.start))%1440+1440)%1440||1440;const ended=now>shiftStartDate(d,ss).getTime()+dur*60000;if(!o&&ended)sum.noOut++;return{k:"in",t:tHM(i.at),late:+i.late||0,out:o?tHM(o.at):(ended?"":"-"),cover:!jk&&/تغطية/.test(i.note||""),man:!!i.manual||/تعديل المسؤول/.test(i.note||"")}}
@@ -2018,7 +2023,7 @@ async function exportXlsx(btn){
 
 /* ---------- SETTINGS (owner) ---------- */
 let SETF=null;
-const APP_VER="3.19";
+const APP_VER="3.20";
 /* each guard phone tells the server it is alive: when, how many records still wait on it, and any it could not send */
 let PING_T=0;
 async function sendPing(force){
@@ -2046,7 +2051,7 @@ function seenHtml(){
 async function loadSeen(){try{SEEN=await gas("seenList")||{};SEEN_T=Date.now()}catch(e){SEEN=SEEN||{}}const b=$("#seen-box");if(b)b.innerHTML=seenHtml()}
 function renderSettings(){
   if(GAS&&S.isOwner&&(!SEEN||Date.now()-SEEN_T>60000))setTimeout(loadSeen,0);
-  if(!SETF){SETF=clone(S.settings);if(GAS)SETF.guards=clone(S.guardObjs||[]).map(g=>Object.assign(g,{shift:(S.settings.guardShift||{})[g.name]||""}))}
+  if(!SETF){SETF=clone(S.settings);if(GAS)SETF.guards=clone(S.guardObjs||[]).map(g=>Object.assign(g,{shift:GSeff()[g.name]||""}))}
   $("#view").innerHTML=`<div class="stack">
     <div class="pagetitle"><div><h2>الإعدادات</h2><div class="en">Owner only · shifts and guard names</div></div></div>
     ${GAS?`<div class="card"><div class="cardhead"><div><h3>📱 جوالات الحراس — آخر اتصال</h3><div class="en">When each phone last reached the server, and records still waiting on it</div></div><button class="btn ghost" data-act="seenRefresh">تحديث</button></div><div id="seen-box">${seenHtml()}</div></div>`:""}
@@ -2107,7 +2112,7 @@ async function saveSettings(){
   if(GAS){guards=SETF.guards.map(g=>({name:String(g.name||"").trim(),pin:String(g.pin||"").trim()})).filter(g=>g.name||g.pin);
     for(const g of guards){if(!g.name||!g.pin){toast("لكل حارس اسم ورقم سري","bad");return}if(!/^\d{4,12}$/.test(g.pin)){toast(`الرقم السري لـ ${g.name} يكون 4 أرقام أو أكثر`,"bad");return}}
     const seen={};for(const g of guards){if(seen[g.pin]){toast(`الرقم ${g.pin} مكرر`,"bad");return}seen[g.pin]=1}}
-  const data={shifts:SETF.shifts.map(s=>({id:s.id,name:s.name.trim(),start:s.start,end:s.end})),guards,startDate:SETF.startDate||"",gateForGuards:!!SETF.gateForGuards,handoverOff:!!SETF.handoverOff,site:SETF.site||null,guardShift,updatedAt:isoNow(),updatedBy:S.uid};
+  const data={shifts:SETF.shifts.map(s=>({id:s.id,name:s.name.trim(),start:s.start,end:s.end})),guards,startDate:SETF.startDate||"",gateForGuards:!!SETF.gateForGuards,handoverOff:!!SETF.handoverOff,site:SETF.site||null,guardShift,guardShiftNext:gsNextOn()?null:(S.settings.guardShiftNext||null),updatedAt:isoNow(),updatedBy:S.uid};
   const ref=S.db.doc("config/settings");
   try{await enqueue(ref.path,()=>ref.set(data));toast("تم حفظ الإعدادات")}catch(e){}
 }
@@ -2221,7 +2226,7 @@ if(GAS&&!HAS_RUN&&"serviceWorker" in navigator&&(location.protocol==="https:"||l
 function startSubs(db){
   S.ready=true;renderBanner();renderTabs();
   db.doc("config/settings").onSnapshot(snap=>{
-    if(snap.exists){const d=snap.data();S.settings={startDate:d.startDate||"",gateForGuards:!!d.gateForGuards,handoverOff:!!d.handoverOff,site:(d.site&&isFinite(+d.site.lat)&&isFinite(+d.site.lng))?{lat:+d.site.lat,lng:+d.site.lng,radius:+d.site.radius||150,grace:isFinite(+d.site.grace)?+d.site.grace:15}:null,shifts:(d.shifts&&d.shifts.length?d.shifts:DEFAULT_SETTINGS.shifts),guardShift:(d.guardShift&&typeof d.guardShift==="object"&&!Array.isArray(d.guardShift))?d.guardShift:{},guards:(d.guards||[]).map(g=>typeof g==="string"?g:g.name).filter(Boolean)};S.guardObjs=(d.guards||[]).filter(g=>g&&typeof g==="object").map(g=>({name:g.name||"",pin:String(g.pin||"")}))}
+    if(snap.exists){const d=snap.data();S.settings={startDate:d.startDate||"",gateForGuards:!!d.gateForGuards,handoverOff:!!d.handoverOff,site:(d.site&&isFinite(+d.site.lat)&&isFinite(+d.site.lng))?{lat:+d.site.lat,lng:+d.site.lng,radius:+d.site.radius||150,grace:isFinite(+d.site.grace)?+d.site.grace:15}:null,shifts:(d.shifts&&d.shifts.length?d.shifts:DEFAULT_SETTINGS.shifts),guardShift:(d.guardShift&&typeof d.guardShift==="object"&&!Array.isArray(d.guardShift))?d.guardShift:{},guardShiftNext:(d.guardShiftNext&&d.guardShiftNext.from&&d.guardShiftNext.map)?d.guardShiftNext:null,guards:(d.guards||[]).map(g=>typeof g==="string"?g:g.name).filter(Boolean)};S.guardObjs=(d.guards||[]).filter(g=>g&&typeof g==="object").map(g=>({name:g.name||"",pin:String(g.pin||"")}))}
     renderBanner();renderTabs();if((S.view==="gate"&&!gateOn())||(S.view==="handover"&&!hOn()))go("home");if(S.view==="records"&&!hOn()&&RF.type==="handover")renderRecords();if(S.view==="attend"&&!document.activeElement?.matches("input"))renderAttend();{const t=document.getElementById("g-trial");if(t)t.hidden=!!S.settings.gateForGuards}
     if(S.view!=="settings"){SETF=null;if(!$("#modal").hidden||document.activeElement?.matches("input,textarea"))return;if(S.view==="home")renderHome();renderPill()}
   },e=>console.warn(e));
