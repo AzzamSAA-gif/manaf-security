@@ -365,12 +365,12 @@ footer.ft{border-top:1px solid var(--line);padding-block:14px;font-size:.78rem;c
   </header>
   <div class="wrap" id="banner"></div>
   <main class="wrap" id="view"></main>
-  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.20</b> · يعمل بدون إنترنت</div></div></footer>
+  <footer class="ft"><div class="wrap">شركة مناف للصناعات الغذائية | إدارة الأمن | نموذج خاضع للتحكم — Manaf Food Industries Co. | Security Department | Controlled Form<div style="margin-top:6px"><b>الإصدار 3.21</b> · يعمل بدون إنترنت</div></div></footer>
 </div>
 <div id="modal" hidden dir="rtl"></div>
 <div id="login" hidden dir="rtl"><div class="lbox"><div class="logo"><img id="loginlogo" alt="مناف"></div><div><h2>السجلات الأمنية الرقمية</h2><div class="en">Manaf · Security Department</div></div>
 <form id="loginform" autocomplete="off"><label for="pin" style="font-weight:600">الرقم السري <span class="en">PIN</span></label><input id="pin" type="password" inputmode="numeric" maxlength="12"><button class="btn primary big block" type="submit">دخول</button><div id="loginerr" class="err"></div></form>
-<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.20</b> · يعمل بدون إنترنت</div></div></div>
+<div class="muted" style="font-size:.8rem">كل حارس يدخل برقمه السري الخاص · السجلات تُحفظ باسمه<br><b>الإصدار 3.21</b> · يعمل بدون إنترنت</div></div></div>
 <div id="toast" aria-live="polite"></div>
 
 <script>
@@ -1172,7 +1172,7 @@ const gShiftOf=n=>shiftById(GSeff()[n]||"")||null;
 const isJoker=n=>GSeff()[n]==="*";
 const ATT_OFF=["غياب","إجازة","إجازة مرضية","راحة"];
 const jkNote=n=>{n=String(n||"");if(!/جوكر|تغطية/.test(n))return"";const m=n.match(/بدل ([^—·]+)/);return"جوكر"+(m?" بدل "+m[1].trim():"")};
-const attDistCell=i=>{if(!i)return"";if(i.dist===""||i.dist==null)return i.manual?"":`<span class="chip na">بدون موقع</span>`;const r=(S.settings.site||{}).radius||150;return i.dist>r?`<span class="chip bad">${i.dist} م · خارج النطاق</span>`:i.dist+" م"};
+const attDistCell=i=>{if(!i)return"";if(i.dist===""||i.dist==null)return i.manual?"":`<span class="chip na">بدون موقع</span>`;const r=(S.settings.site||{}).radius||150;return i.dist+" م"};
 const offChip=st=>`<span class="chip ${st==="غياب"?"bad":"na"}">${esc(st)}</span>`;
 const attGrace=()=>{const g=S.settings.site&&S.settings.site.grace;return isFinite(+g)?+g:15};
 /* the shift whose check-in window is open now: started already, or starting within 90 minutes */
@@ -1441,7 +1441,7 @@ async function attendShot(input,type){
   ATT_BUSY=true;msg("📍 جارٍ تحديد موقعك…");
   try{
     /* no area condition: the location is recorded when the phone gives one, never required */
-    const pos=await(ATTP||getPos(true)).catch(()=>null);ATTP=null;
+    const pos=await(ATTP||getPos(false)).catch(()=>null);ATTP=null;
     const dist=pos&&site?distM(site.lat,site.lng,pos.lat,pos.lng):null;
     msg("جارٍ تجهيز الصورة…");const at=new Date();const p2=n=>String(n).padStart(2,"0");
     const jk=type==="in"&&jkOn()?{shift:JK.s||"",forG:JK.f||"",cover:true}:null;const jkS=jk&&shiftById(jk.shift);
@@ -1659,7 +1659,7 @@ function pickEmp(no){
   G.ef.empNo=r.no;G.ef.name=r.name;G.ef.dept=r.dept;renderGateForm();$("#g-ef-reason")?.focus();
 }
 document.addEventListener("mousedown",e=>{if(e.target.closest(".sugg"))e.preventDefault()});
-document.addEventListener("pointerdown",e=>{if(e.target.closest(".phcam")&&!POSP)POSP=getPos();if(e.target.closest(".attcam"))ATTP=getPos(true)});
+document.addEventListener("pointerdown",e=>{if(e.target.closest(".phcam")&&!POSP)POSP=getPos();if(e.target.closest(".attcam"))ATTP=getPos(false)});
 document.addEventListener("focusout",e=>{const S2=["g-ef-empNo","g-ef-name"].concat(OPT_IDS);if(S2.includes(e.target.id))setTimeout(()=>{const a=document.activeElement;if(!a||!S2.includes(a.id))hideSugg();else if(a.id!==e.target.id)document.querySelectorAll(".sugg").forEach(b=>{if(b.id!=="sg"+a.id.slice(1))b.hidden=true})},250)});
 function empPrefill(){
   if(G.picked&&Date.now()-G.picked<1500)return;
@@ -2023,7 +2023,7 @@ async function exportXlsx(btn){
 
 /* ---------- SETTINGS (owner) ---------- */
 let SETF=null;
-const APP_VER="3.20";
+const APP_VER="3.21";
 /* each guard phone tells the server it is alive: when, how many records still wait on it, and any it could not send */
 let PING_T=0;
 async function sendPing(force){
@@ -2078,13 +2078,12 @@ function renderSettings(){
     <div class="card"><div class="cardhead"><div><h3>تسليم الوردية <span class="formcode">37-1</span></h3><div class="en">Shift handover form</div></div><span class="chip ${SETF.handoverOff?"na":"ok"}">${SETF.handoverOff?"موقوف":"مفعّل"}</span></div>
       <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="set-ho" ${SETF.handoverOff?"":"checked"} style="width:20px;height:20px"> تفعيل «تسليم الوردية»</label>
       <p class="muted" style="font-size:.85rem">لما يكون موقوف يختفي التبويب ومربعه من الرئيسية والسجلات عند الجميع، والخادم يرفض أي تسليم جديد. السجلات القديمة تظل محفوظة في جدول البيانات، وترجع تظهر لو فعّلته من جديد.</p></div>
-    <div class="card"><div class="cardhead"><div><h3>الحضور — موقع المصنع</h3><div class="en">Attendance works only inside this radius</div></div><span class="chip ${SETF.site?"ok":"warn"}">${SETF.site?"محدد":"غير محدد"}</span></div>
-      ${SETF.site?`<div class="row" style="align-items:center"><span class="mono">${(+SETF.site.lat).toFixed(6)}, ${(+SETF.site.lng).toFixed(6)}</span><a class="btn ghost" target="_blank" rel="noopener" href="https:\/\/maps.google.com/?q=${(+SETF.site.lat).toFixed(6)},${(+SETF.site.lng).toFixed(6)}">عرض على الخريطة</a></div>`:`<p class="muted" style="font-size:.85rem">روح للمصنع (يفضّل وسطه أو عند البوابة) واضغط الزر تحت.</p>`}
+    <div class="card"><div class="cardhead"><div><h3>الحضور — التأخير وموقع المصنع</h3><div class="en">No location limit · check-in from anywhere</div></div><span class="chip ok">بدون حدود موقع</span></div>
+      ${SETF.site?`<div class="row" style="align-items:center"><span class="mono">${(+SETF.site.lat).toFixed(6)}, ${(+SETF.site.lng).toFixed(6)}</span><a class="btn ghost" target="_blank" rel="noopener" href="https:\/\/maps.google.com/?q=${(+SETF.site.lat).toFixed(6)},${(+SETF.site.lng).toFixed(6)}">عرض على الخريطة</a></div>`:`<p class="muted" style="font-size:.85rem">موقع المصنع غير محدد — هذا اختياري.</p>`}
       <div class="row" style="margin-top:8px"><button class="btn" data-act="siteHere">📍 حدد موقع المصنع من مكاني الحالي</button></div>
       <div class="row" style="margin-top:10px">
-        <div class="field" style="max-width:200px"><label>النطاق المسموح (متر)</label><input type="number" inputmode="numeric" min="30" max="2000" id="set-site-r" value="${esc(SETF.site?SETF.site.radius:150)}"></div>
         <div class="field" style="max-width:200px"><label>السماح بالتأخير (دقيقة)</label><input type="number" inputmode="numeric" min="0" max="120" id="set-site-g" value="${esc(SETF.site?SETF.site.grace:15)}"></div></div>
-      <p class="muted" style="font-size:.85rem">الحارس يسجّل حضوره وانصرافه بصورة للبوابة، والبرنامج والخادم يرفضون التسجيل لو كان أبعد من النطاق. دقة الـ GPS داخل المباني 20–50 متر، فلا تخلي النطاق أقل من 100 متر.</p></div>
+      <p class="muted" style="font-size:.85rem">الحارس يسجّل حضوره وانصرافه بصورة للبوابة من أي مكان، وما فيه أي حدود للموقع ولا يُرفض التسجيل بسبب الموقع. موقع المصنع اختياري: لو محدد، يطلع في التقرير بُعد الحارس عنه للمعلومة فقط.</p></div>
     <div class="row" style="justify-content:flex-end"><button class="btn" data-act="setReset">تراجع عن التغييرات</button><button class="btn primary" data-act="setSave" ${dis()}>حفظ الإعدادات</button></div>
     <div class="card" ${GAS?"hidden":""}><div class="cardhead"><div><h3>البيانات التجريبية</h3><div class="en">Example records (marked "مثال")</div></div><button class="btn danger" data-act="exDel" ${dis()}>حذف كل الأمثلة</button></div><p class="muted" style="font-size:.85rem;margin:0">سجلات توضيحية لآخر أيام وجولات اليوم، أسماؤها مكتوب بجانبها "(مثال)". احذفها قبل أن يبدأ الفريق التعبئة الفعلية — لا تؤثر على أي سجل حقيقي.</p></div>
     ${GAS?gasHelpCard():""}<div class="card" ${GAS?"hidden":""}><h3>إضافة فريق الأمن</h3><div class="en" style="margin-bottom:8px">How your team gets access</div>
